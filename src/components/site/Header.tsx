@@ -1,17 +1,22 @@
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { useLang } from "@/lib/i18n";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
-const links = [
-  { href: "/#collection", label: "Collection" },
-  { href: "/#savoir-faire", label: "Savoir-faire" },
-  { href: "/#ateliers", label: "Ateliers" },
-  { href: "/#engagements", label: "Engagements" },
-  { href: "/journal", label: "Journal", route: true as const },
-  { href: "/#contact", label: "Contact" },
+type NavLink = { href: string; labelKey: string; route?: boolean };
+
+const links: NavLink[] = [
+  { href: "/#collection", labelKey: "nav.collection" },
+  { href: "/#savoir-faire", labelKey: "nav.savoirFaire" },
+  { href: "/#ateliers", labelKey: "nav.ateliers" },
+  { href: "/#engagements", labelKey: "nav.engagements" },
+  { href: "/journal", labelKey: "nav.journal", route: true },
+  { href: "/#contact", labelKey: "nav.contact" },
 ];
 
 export function Header() {
+  const { t } = useLang();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -38,35 +43,49 @@ export function Header() {
       }`}
     >
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-10">
-        <Link to="/" className="group flex min-w-0 items-center gap-3" aria-label="Atelier Éclipse Horlogerie — accueil">
+        <Link to="/" className="group flex min-w-0 items-center gap-3" aria-label="Atelier Éclipse Horlogerie">
           <span className="grid h-9 w-9 place-items-center rounded-full border border-gold/60 text-gold transition-transform duration-500 group-hover:rotate-45">
             <span className="block h-1.5 w-1.5 rounded-full bg-gold" />
           </span>
           <span className="flex min-w-0 flex-col leading-none">
             <span className="truncate font-serif text-[13px] tracking-[0.24em] text-bone sm:text-[15px] sm:tracking-[0.28em]">ATELIER ÉCLIPSE</span>
-            <span className="mt-0.5 hidden text-[9px] tracking-[0.42em] text-muted-foreground sm:block">HORLOGERIE · SUISSE</span>
+            <span className="mt-0.5 hidden text-[9px] tracking-[0.42em] text-muted-foreground sm:block">{t("header.brand.line2")}</span>
           </span>
         </Link>
 
         <nav className="hidden lg:flex items-center gap-9" aria-label="Navigation principale">
-          {links.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              className="group relative text-[12px] font-medium uppercase tracking-[0.22em] text-bone/80 transition-colors hover:text-gold"
-            >
-              {l.label}
-              <span className="absolute -bottom-1 left-0 h-px w-0 bg-gold transition-all duration-500 group-hover:w-full" />
-            </a>
-          ))}
+          {links.map((l) =>
+            l.route ? (
+              <Link
+                key={l.href}
+                to={l.href}
+                className="group relative text-[12px] font-medium uppercase tracking-[0.22em] text-bone/80 transition-colors hover:text-gold"
+              >
+                {t(l.labelKey)}
+                <span className="absolute -bottom-1 left-0 h-px w-0 bg-gold transition-all duration-500 group-hover:w-full" />
+              </Link>
+            ) : (
+              <a
+                key={l.href}
+                href={l.href}
+                className="group relative text-[12px] font-medium uppercase tracking-[0.22em] text-bone/80 transition-colors hover:text-gold"
+              >
+                {t(l.labelKey)}
+                <span className="absolute -bottom-1 left-0 h-px w-0 bg-gold transition-all duration-500 group-hover:w-full" />
+              </a>
+            ),
+          )}
         </nav>
 
-        <a
-          href="/#contact"
-          className="hidden lg:inline-flex items-center gap-2 border border-gold/60 px-5 py-2.5 text-[11px] uppercase tracking-[0.28em] text-gold transition-all duration-500 hover:bg-gold hover:text-ink"
-        >
-          Prendre rendez-vous
-        </a>
+        <div className="hidden lg:flex items-center gap-6">
+          <LanguageSwitcher />
+          <a
+            href="/#contact"
+            className="inline-flex items-center gap-2 border border-gold/60 px-5 py-2.5 text-[11px] uppercase tracking-[0.28em] text-gold transition-all duration-500 hover:bg-gold hover:text-ink"
+          >
+            {t("cta.appointment")}
+          </a>
+        </div>
 
         <button
           type="button"
@@ -86,24 +105,39 @@ export function Header() {
         }`}
       >
         <nav className="flex flex-col px-6 py-8" aria-label="Navigation mobile">
-          {links.map((l, i) => (
-            <a
-              key={l.href}
-              href={l.href}
-              onClick={() => setOpen(false)}
-              className="border-b border-white/5 py-5 font-serif text-2xl text-bone transition-colors hover:text-gold"
-              style={{ transitionDelay: `${i * 40}ms` }}
-            >
-              {l.label}
-            </a>
-          ))}
+          {links.map((l, i) =>
+            l.route ? (
+              <Link
+                key={l.href}
+                to={l.href}
+                onClick={() => setOpen(false)}
+                className="border-b border-white/5 py-5 font-serif text-2xl text-bone transition-colors hover:text-gold"
+                style={{ transitionDelay: `${i * 40}ms` }}
+              >
+                {t(l.labelKey)}
+              </Link>
+            ) : (
+              <a
+                key={l.href}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                className="border-b border-white/5 py-5 font-serif text-2xl text-bone transition-colors hover:text-gold"
+                style={{ transitionDelay: `${i * 40}ms` }}
+              >
+                {t(l.labelKey)}
+              </a>
+            ),
+          )}
           <a
             href="/#contact"
             onClick={() => setOpen(false)}
             className="mt-8 inline-flex items-center justify-center border border-gold/60 px-6 py-4 text-[11px] uppercase tracking-[0.28em] text-gold"
           >
-            Prendre rendez-vous
+            {t("cta.appointment")}
           </a>
+          <div className="mt-8 flex justify-center">
+            <LanguageSwitcher />
+          </div>
         </nav>
       </div>
     </header>

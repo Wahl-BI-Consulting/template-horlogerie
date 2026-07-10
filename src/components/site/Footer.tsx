@@ -1,26 +1,34 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Check, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Check, Instagram, Linkedin, Loader2, Mail, MapPin, Phone, Youtube } from "lucide-react";
 import { z } from "zod";
+import { useLang } from "@/lib/i18n";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 const emailSchema = z.string().trim().email();
 
 export function Footer() {
+  const { t } = useLang();
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [message, setMessage] = useState<string>("");
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === "sending") return;
     const result = emailSchema.safeParse(email);
     if (!result.success) {
       setStatus("error");
-      setMessage("Merci d'indiquer une adresse e-mail valide.");
+      setMessage(t("footer.newsletterErr"));
       return;
     }
-    setStatus("success");
-    setMessage(`Merci — votre inscription à ${result.data} est confirmée.`);
-    setEmail("");
+    setStatus("sending");
+    // Simulated send — replace with real endpoint later.
+    window.setTimeout(() => {
+      setStatus("success");
+      setMessage(t("footer.newsletterOk", { email: result.data }));
+      setEmail("");
+    }, 900);
   };
 
   return (
@@ -37,13 +45,69 @@ export function Footer() {
               </span>
             </Link>
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-bone/55">
-              Manufacture horlogère suisse indépendante — fondée en 1887,
-              installée à La Chaux-de-Fonds, dans le Jura.
+              {t("footer.brandText")}
             </p>
+
+            <div className="mt-8">
+              <h2 className="text-[10px] uppercase tracking-[0.28em] text-gold">
+                {t("footer.socialTitle")}
+              </h2>
+              <ul className="mt-4 flex items-center gap-3">
+                <li>
+                  <a
+                    href="https://www.instagram.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Instagram"
+                    className="grid h-9 w-9 place-items-center border border-white/15 text-bone/70 transition-colors hover:border-gold hover:text-gold"
+                  >
+                    <Instagram size={15} strokeWidth={1.4} />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.linkedin.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn"
+                    className="grid h-9 w-9 place-items-center border border-white/15 text-bone/70 transition-colors hover:border-gold hover:text-gold"
+                  >
+                    <Linkedin size={15} strokeWidth={1.4} />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.youtube.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="YouTube"
+                    className="grid h-9 w-9 place-items-center border border-white/15 text-bone/70 transition-colors hover:border-gold hover:text-gold"
+                  >
+                    <Youtube size={15} strokeWidth={1.4} />
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
 
-          <div className="lg:col-span-4">
-            <h2 className="text-[10px] uppercase tracking-[0.28em] text-gold">Nous joindre</h2>
+          <div className="lg:col-span-2">
+            <h2 className="text-[10px] uppercase tracking-[0.28em] text-gold">
+              {t("footer.navTitle")}
+            </h2>
+            <ul className="mt-6 space-y-3 text-sm text-bone/70">
+              <li><a href="/#collection" className="hover:text-gold">{t("nav.collection")}</a></li>
+              <li><a href="/#savoir-faire" className="hover:text-gold">{t("nav.savoirFaire")}</a></li>
+              <li><a href="/#ateliers" className="hover:text-gold">{t("nav.ateliers")}</a></li>
+              <li><a href="/#engagements" className="hover:text-gold">{t("nav.engagements")}</a></li>
+              <li><Link to="/journal" className="hover:text-gold">{t("nav.journal")}</Link></li>
+              <li><a href="/#contact" className="hover:text-gold">{t("nav.contact")}</a></li>
+            </ul>
+          </div>
+
+          <div className="lg:col-span-3">
+            <h2 className="text-[10px] uppercase tracking-[0.28em] text-gold">
+              {t("footer.contactTitle")}
+            </h2>
             <ul className="mt-6 space-y-4 text-sm text-bone/70">
               <li className="flex items-start gap-3">
                 <MapPin size={16} className="mt-0.5 shrink-0 text-gold/70" strokeWidth={1.4} />
@@ -60,8 +124,8 @@ export function Footer() {
             </ul>
           </div>
 
-          <div className="lg:col-span-4">
-            <h2 className="text-[10px] uppercase tracking-[0.28em] text-gold">Recevoir nos éditions</h2>
+          <div className="lg:col-span-3">
+            <h2 className="text-[10px] uppercase tracking-[0.28em] text-gold">{t("footer.newsletterTitle")}</h2>
             {status === "success" ? (
               <div
                 role="status"
@@ -80,7 +144,7 @@ export function Footer() {
                     status === "error" ? "border-destructive" : "border-white/15 focus-within:border-gold"
                   }`}
                 >
-                  <label htmlFor="newsletter" className="sr-only">Adresse e-mail</label>
+                  <label htmlFor="newsletter" className="sr-only">{t("form.email")}</label>
                   <input
                     id="newsletter"
                     type="email"
@@ -95,15 +159,21 @@ export function Footer() {
                     }}
                     aria-invalid={status === "error"}
                     aria-describedby="newsletter-help"
-                    placeholder="Votre adresse e-mail"
+                    placeholder={t("footer.newsletterPlaceholder")}
                     className="flex-1 bg-transparent py-3 text-sm text-bone placeholder:text-bone/40 outline-none"
+                    disabled={status === "sending"}
                   />
                   <button
                     type="submit"
-                    aria-label="S'inscrire à la newsletter"
-                    className="p-2 text-gold hover:text-gold-soft"
+                    aria-label={t("cta.subscribe")}
+                    disabled={status === "sending"}
+                    className="p-2 text-gold transition-colors hover:text-gold-soft disabled:opacity-60"
                   >
-                    <ArrowUpRight size={18} />
+                    {status === "sending" ? (
+                      <Loader2 size={18} className="animate-spin" />
+                    ) : (
+                      <ArrowUpRight size={18} />
+                    )}
                   </button>
                 </div>
                 {status === "error" ? (
@@ -112,7 +182,7 @@ export function Footer() {
                   </p>
                 ) : (
                   <p id="newsletter-help" className="mt-3 text-[11px] text-bone/40">
-                    2 à 3 envois par an. Aucune sollicitation commerciale.
+                    {status === "sending" ? t("footer.newsletterSending") : t("footer.newsletterText")}
                   </p>
                 )}
               </form>
@@ -121,11 +191,12 @@ export function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col-reverse items-start justify-between gap-6 border-t border-white/5 pt-8 text-[11px] uppercase tracking-[0.24em] text-bone/40 md:flex-row md:items-center">
-          <span>© {new Date().getFullYear()} Atelier Éclipse Horlogerie — Tous droits réservés</span>
+          <span>© {new Date().getFullYear()} {t("footer.copyright")}</span>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link to="/mentions-legales" className="hover:text-gold">Mentions légales</Link>
-            <Link to="/confidentialite" className="hover:text-gold">Confidentialité</Link>
-            <Link to="/cookies" className="hover:text-gold">Cookies</Link>
+            <LanguageSwitcher className="md:hidden" />
+            <Link to="/mentions-legales" className="hover:text-gold">{t("footer.mentions")}</Link>
+            <Link to="/confidentialite" className="hover:text-gold">{t("footer.privacy")}</Link>
+            <Link to="/cookies" className="hover:text-gold">{t("footer.cookies")}</Link>
           </div>
         </div>
       </div>

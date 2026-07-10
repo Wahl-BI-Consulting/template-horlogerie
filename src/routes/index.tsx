@@ -24,7 +24,8 @@ import galleryAtelier from "@/assets/gallery-atelier.jpg";
 import galleryMachine from "@/assets/gallery-machine.jpg";
 import galleryMacro from "@/assets/gallery-macro.jpg";
 
-import { articles, collections, savoirFaire } from "@/lib/content";
+import { getArticles, getCollections, getSavoirFaire } from "@/lib/content";
+import { useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -33,15 +34,20 @@ export const Route = createFileRoute("/")({
   }),
 });
 
-const engagements = [
-  { icon: Mountain, title: "Swiss Made intégral", text: "Cent pour cent de nos composants sont pensés et façonnés dans le Jura suisse." },
-  { icon: Leaf, title: "Durabilité", text: "Or recyclé certifié, cuirs à tannage végétal, énergie hydraulique." },
-  { icon: Gem, title: "Excellence", text: "Chaque garde-temps est signé par le maître horloger qui l'a assemblé." },
-  { icon: Recycle, title: "Production responsable", text: "Une série limitée à 480 pièces par an, jamais plus." },
-  { icon: GraduationCap, title: "Transmission", text: "Notre école interne forme chaque année 6 jeunes horlogers." },
-];
-
 function Home() {
+  const { t, lang } = useLang();
+  const collections = getCollections(lang);
+  const articles = getArticles(lang);
+  const savoirFaire = getSavoirFaire(lang);
+
+  const engagements = [
+    { icon: Mountain, title: t("eng.swiss.title"), text: t("eng.swiss.text") },
+    { icon: Leaf, title: t("eng.dur.title"), text: t("eng.dur.text") },
+    { icon: Gem, title: t("eng.exc.title"), text: t("eng.exc.text") },
+    { icon: Recycle, title: t("eng.resp.title"), text: t("eng.resp.text") },
+    { icon: GraduationCap, title: t("eng.tra.title"), text: t("eng.tra.text") },
+  ];
+
   const [scrollY, setScrollY] = useState(0);
   useEffect(() => {
     const onScroll = () => setScrollY(window.scrollY);
@@ -61,7 +67,7 @@ function Home() {
           >
             <img
               src={heroMovement}
-              alt="Macro d'un mouvement mécanique suisse — bridges décorés à la main"
+              alt={lang === "en" ? "Macro of a Swiss mechanical movement — hand-decorated bridges" : "Macro d'un mouvement mécanique suisse — ponts décorés à la main"}
               width={1920}
               height={1280}
               className="h-[115%] w-full object-cover"
@@ -75,23 +81,21 @@ function Home() {
             <Reveal>
               <div className="mb-6 flex items-center gap-4 sm:mb-8">
                 <span className="gold-rule" />
-                <span className="eyebrow">Manufacture indépendante · Depuis 1887</span>
+                <span className="eyebrow">{t("hero.eyebrow")}</span>
               </div>
             </Reveal>
 
             <Reveal delay={120}>
               <h1 className="max-w-4xl font-serif text-[42px] leading-[1.04] tracking-tight text-bone sm:text-6xl md:text-7xl lg:text-[92px]">
-                Le temps façonné
+                {t("hero.title.line1")}
                 <br />
-                <span className="italic text-gold-soft">avec précision.</span>
+                <span className="italic text-gold-soft">{t("hero.title.line2")}</span>
               </h1>
             </Reveal>
 
             <Reveal delay={260}>
               <p className="mt-6 max-w-xl text-base leading-relaxed text-bone/75 sm:mt-8 sm:text-lg">
-                Chaque garde-temps est le fruit d'un savoir-faire suisse où
-                tradition et innovation se rencontrent — assemblé à la main,
-                dans le Jura, en série strictement limitée.
+                {t("hero.text")}
               </p>
             </Reveal>
 
@@ -101,20 +105,20 @@ function Home() {
                   href="#collection"
                   className="group inline-flex items-center justify-center gap-3 bg-gold px-6 py-4 text-[11px] font-medium uppercase tracking-[0.24em] text-ink transition-all duration-500 hover:bg-gold-soft sm:px-8 sm:tracking-[0.28em]"
                 >
-                  Découvrir la collection
+                  {t("cta.discoverCollection")}
                   <ArrowUpRight size={16} className="transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </a>
                 <a
                   href="#savoir-faire"
                   className="group inline-flex items-center justify-center gap-3 border border-bone/30 px-6 py-4 text-[11px] font-medium uppercase tracking-[0.24em] text-bone transition-all duration-500 hover:border-gold hover:text-gold sm:px-8 sm:tracking-[0.28em]"
                 >
-                  Notre savoir-faire
+                  {t("cta.ourCraft")}
                 </a>
               </div>
             </Reveal>
 
             <div className="mt-16 flex items-end justify-between text-[10px] uppercase tracking-[0.3em] text-bone/50 sm:mt-24">
-              <div className="hidden sm:block">La Chaux-de-Fonds · Suisse</div>
+              <div className="hidden sm:block">{t("hero.location")}</div>
               <div aria-hidden="true" className="flex items-center gap-3">
                 <span className="block h-10 w-px animate-pulse bg-gradient-to-b from-gold to-transparent" />
               </div>
@@ -128,36 +132,25 @@ function Home() {
             <Reveal>
               <div className="mb-12 flex items-center gap-4">
                 <span className="gold-rule" />
-                <span className="eyebrow">La manufacture</span>
+                <span className="eyebrow">{t("manufacture.eyebrow")}</span>
               </div>
             </Reveal>
 
             <div className="grid gap-10 lg:grid-cols-12 lg:gap-20">
               <Reveal className="lg:col-span-5">
                 <h2 className="font-serif text-[32px] leading-[1.05] text-bone sm:text-5xl lg:text-[64px]">
-                  138 années
+                  {t("manufacture.title.line1")}
                   <br />
-                  <span className="italic text-gold-soft">d'obsession mécanique.</span>
+                  <span className="italic text-gold-soft">{t("manufacture.title.line2")}</span>
                 </h2>
               </Reveal>
 
               <div className="lg:col-span-7 lg:pt-4">
                 <Reveal>
-                  <p className="text-lg leading-relaxed text-bone/80">
-                    Fondée en 1887 par Auguste Vermont dans une ferme du Jura,
-                    la manufacture Éclipse n'a jamais cédé aux sirènes de
-                    l'industrialisation. Trois générations plus tard, elle
-                    demeure une maison indépendante — 72 artisans,
-                    un seul atelier, une même exigence.
-                  </p>
+                  <p className="text-lg leading-relaxed text-bone/80">{t("manufacture.p1")}</p>
                 </Reveal>
                 <Reveal delay={120}>
-                  <p className="mt-6 text-base leading-relaxed text-bone/60">
-                    Nous produisons moins de 500 garde-temps par an. Chaque
-                    calibre est conçu, usiné, décoré et réglé sous notre toit.
-                    Chaque pièce est signée du nom du maître horloger qui l'a
-                    assemblée. Le temps, ici, ne se compte pas — il s'éprouve.
-                  </p>
+                  <p className="mt-6 text-base leading-relaxed text-bone/60">{t("manufacture.p2")}</p>
                 </Reveal>
               </div>
             </div>
@@ -167,7 +160,7 @@ function Home() {
                 <figure className="relative aspect-[4/3] overflow-hidden">
                   <img
                     src={heritageWorkshop}
-                    alt="Vue intérieure de la manufacture — atelier historique restauré"
+                    alt={lang === "en" ? "Interior view of the manufacture — restored historical atelier" : "Vue intérieure de la manufacture — atelier historique restauré"}
                     width={1600}
                     height={1104}
                     loading="lazy"
@@ -181,7 +174,7 @@ function Home() {
                   <figure className="relative aspect-[4/5] overflow-hidden">
                     <img
                       src={atelierWatchmaker}
-                      alt="Un horloger assemble un calibre à la loupe binoculaire"
+                      alt={lang === "en" ? "A watchmaker assembles a calibre through the binocular loupe" : "Un horloger assemble un calibre à la loupe binoculaire"}
                       width={1600}
                       height={1200}
                       loading="lazy"
@@ -196,10 +189,10 @@ function Home() {
             <Reveal>
               <dl className="mt-16 grid grid-cols-2 gap-y-10 border-t border-white/10 pt-12 lg:grid-cols-4 lg:gap-8">
                 {[
-                  { k: "1887", v: "Année de fondation" },
-                  { k: "72", v: "Artisans horlogers" },
-                  { k: "<500", v: "Pièces produites par an" },
-                  { k: "600", v: "Points de contrôle par pièce" },
+                  { k: "1887", v: t("manufacture.stat.foundation") },
+                  { k: "72", v: t("manufacture.stat.artisans") },
+                  { k: "<500", v: t("manufacture.stat.pieces") },
+                  { k: "600", v: t("manufacture.stat.control") },
                 ].map((s) => (
                   <div key={s.k}>
                     <dt className="font-serif text-4xl text-gold sm:text-5xl lg:text-6xl">{s.k}</dt>
@@ -219,21 +212,17 @@ function Home() {
                 <div>
                   <div className="mb-6 flex items-center gap-4">
                     <span className="gold-rule" />
-                    <span className="eyebrow">La collection</span>
+                    <span className="eyebrow">{t("collection.eyebrow")}</span>
                   </div>
                   <h2 className="max-w-2xl font-serif text-[32px] leading-[1.05] text-bone sm:text-5xl lg:text-[64px]">
-                    Trois lignes,
+                    {t("collection.title.line1")}
                     <br />
-                    <span className="italic text-gold-soft">une même exigence.</span>
+                    <span className="italic text-gold-soft">{t("collection.title.line2")}</span>
                   </h2>
                 </div>
               </Reveal>
               <Reveal delay={120}>
-                <p className="max-w-md text-base leading-relaxed text-bone/60">
-                  Chaque ligne incarne une facette de notre horlogerie —
-                  l'héritage classique, l'audace mécanique, la précision
-                  sportive. Trois manières d'habiter le temps.
-                </p>
+                <p className="max-w-md text-base leading-relaxed text-bone/60">{t("collection.intro")}</p>
               </Reveal>
             </div>
 
@@ -245,7 +234,7 @@ function Home() {
                       <div className="relative aspect-[4/5] overflow-hidden bg-ink">
                         <img
                           src={c.image}
-                          alt={c.gallery[0]?.alt ?? `Montre ${c.name}`}
+                          alt={c.gallery[0]?.alt ?? c.name}
                           width={1200}
                           height={1500}
                           loading="lazy"
@@ -255,17 +244,17 @@ function Home() {
                       </div>
                     </Link>
                     <div className="flex flex-1 flex-col p-6 sm:p-8 lg:p-10">
-                      <span className="text-[10px] uppercase tracking-[0.32em] text-gold">Collection</span>
+                      <span className="text-[10px] uppercase tracking-[0.32em] text-gold">{t("collection.tag")}</span>
                       <h3 className="mt-3 font-serif text-2xl text-bone sm:text-3xl">
                         <Link to="/collection/$slug" params={{ slug: c.slug }}>{c.name}</Link>
                       </h3>
                       <p className="mt-4 text-sm leading-relaxed text-bone/70">{c.description}</p>
                       <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-white/10 pt-6 text-xs">
                         {[
-                          ["Mouvement", c.specs.mouvement.split(",")[0]],
-                          ["Réserve", c.specs.reserve.split(" ")[0] + " heures"],
-                          ["Diamètre", c.specs.diametre.split(" — ")[0]],
-                          ["Matériaux", c.specs.materiaux.split(" · ")[0]],
+                          [t("collection.label.mouvement"), c.specs.mouvement.split(",")[0]],
+                          [t("collection.label.reserve"), c.specs.reserve],
+                          [t("collection.label.diametre"), c.specs.diametre.split(" — ")[0]],
+                          [t("collection.label.materiaux"), c.specs.materiaux.split(" · ")[0]],
                         ].map(([k, v]) => (
                           <div key={k}>
                             <dt className="text-[10px] uppercase tracking-[0.22em] text-bone/40">{k}</dt>
@@ -278,7 +267,7 @@ function Home() {
                         params={{ slug: c.slug }}
                         className="mt-8 inline-flex items-center gap-2 self-start border-b border-gold/40 pb-1 text-[11px] uppercase tracking-[0.28em] text-gold transition-all duration-500 hover:border-gold"
                       >
-                        Découvrir
+                        {t("cta.discover")}
                         <ArrowUpRight size={14} />
                       </Link>
                     </div>
@@ -295,12 +284,12 @@ function Home() {
             <Reveal>
               <div className="mb-6 flex items-center gap-4">
                 <span className="gold-rule" />
-                <span className="eyebrow">Le savoir-faire</span>
+                <span className="eyebrow">{t("craft.eyebrow")}</span>
               </div>
               <h2 className="max-w-3xl font-serif text-[32px] leading-[1.05] text-bone sm:text-5xl lg:text-[64px]">
-                Six gestes,
+                {t("craft.title.line1")}
                 <br />
-                <span className="italic text-gold-soft">une seule discipline.</span>
+                <span className="italic text-gold-soft">{t("craft.title.line2")}</span>
               </h2>
             </Reveal>
 
@@ -338,22 +327,17 @@ function Home() {
                 <div>
                   <div className="mb-6 flex items-center gap-4">
                     <span className="gold-rule" />
-                    <span className="eyebrow">Les ateliers</span>
+                    <span className="eyebrow">{t("ateliers.eyebrow")}</span>
                   </div>
                   <h2 className="max-w-2xl font-serif text-[32px] leading-[1.05] text-bone sm:text-5xl lg:text-[64px]">
-                    Lumière naturelle,
+                    {t("ateliers.title.line1")}
                     <br />
-                    <span className="italic text-gold-soft">gestes silencieux.</span>
+                    <span className="italic text-gold-soft">{t("ateliers.title.line2")}</span>
                   </h2>
                 </div>
               </Reveal>
               <Reveal delay={120}>
-                <p className="max-w-md text-sm leading-relaxed text-bone/60">
-                  Nos ateliers occupent une ancienne fabrique de 1902,
-                  restaurée pierre à pierre. Les fenêtres, orientées nord,
-                  offrent aux horlogers une lumière stable, indispensable au
-                  travail à la loupe.
-                </p>
+                <p className="max-w-md text-sm leading-relaxed text-bone/60">{t("ateliers.text")}</p>
               </Reveal>
             </div>
 
@@ -362,7 +346,7 @@ function Home() {
                 <figure className="relative aspect-[16/10] overflow-hidden">
                   <img
                     src={galleryAtelier}
-                    alt="Atelier principal — vue d'ensemble, lumière du nord"
+                    alt={lang === "en" ? "Main atelier — overview, north light" : "Atelier principal — vue d'ensemble, lumière du nord"}
                     width={1600}
                     height={1000}
                     loading="lazy"
@@ -374,7 +358,7 @@ function Home() {
                 <figure className="relative aspect-[4/5] h-full overflow-hidden">
                   <img
                     src={galleryMachine}
-                    alt="Tour d'horloger ancien en laiton dans l'atelier de mécanique"
+                    alt={lang === "en" ? "Vintage brass watchmaker's lathe in the mechanics atelier" : "Tour d'horloger ancien en laiton dans l'atelier de mécanique"}
                     width={1200}
                     height={1500}
                     loading="lazy"
@@ -386,7 +370,7 @@ function Home() {
                 <figure className="relative aspect-[4/3] overflow-hidden">
                   <img
                     src={galleryMacro}
-                    alt="Macro d'un balancier et de sa spirale bleue"
+                    alt={lang === "en" ? "Macro of a balance wheel and its blue hairspring" : "Macro d'un balancier et de sa spirale bleue"}
                     width={1400}
                     height={1000}
                     loading="lazy"
@@ -398,7 +382,7 @@ function Home() {
                 <figure className="relative aspect-[16/10] overflow-hidden">
                   <img
                     src={atelierWatchmaker}
-                    alt="Horloger à la loupe binoculaire, assemblant un calibre"
+                    alt={lang === "en" ? "Watchmaker at the binocular loupe, assembling a calibre" : "Horloger à la loupe binoculaire, assemblant un calibre"}
                     width={1600}
                     height={1200}
                     loading="lazy"
@@ -416,12 +400,12 @@ function Home() {
             <Reveal>
               <div className="mb-6 flex items-center gap-4">
                 <span className="gold-rule" />
-                <span className="eyebrow">Nos engagements</span>
+                <span className="eyebrow">{t("eng.eyebrow")}</span>
               </div>
               <h2 className="max-w-3xl font-serif text-[32px] leading-[1.05] text-bone sm:text-5xl lg:text-[64px]">
-                Une horlogerie
+                {t("eng.title.line1")}
                 <br />
-                <span className="italic text-gold-soft">de conviction.</span>
+                <span className="italic text-gold-soft">{t("eng.title.line2")}</span>
               </h2>
             </Reveal>
 
@@ -447,12 +431,12 @@ function Home() {
                 <div>
                   <div className="mb-6 flex items-center gap-4">
                     <span className="gold-rule" />
-                    <span className="eyebrow">Le journal</span>
+                    <span className="eyebrow">{t("journal.eyebrow")}</span>
                   </div>
                   <h2 className="font-serif text-[32px] leading-[1.05] text-bone sm:text-5xl lg:text-[64px]">
-                    Chroniques
+                    {t("journal.title.line1")}
                     <br />
-                    <span className="italic text-gold-soft">de la manufacture.</span>
+                    <span className="italic text-gold-soft">{t("journal.title.line2")}</span>
                   </h2>
                 </div>
               </Reveal>
@@ -461,7 +445,7 @@ function Home() {
                   to="/journal"
                   className="inline-flex items-center gap-2 border-b border-gold/40 pb-1 text-[11px] uppercase tracking-[0.28em] text-gold hover:border-gold"
                 >
-                  Tous les articles <ArrowUpRight size={14} />
+                  {t("cta.allArticles")} <ArrowUpRight size={14} />
                 </Link>
               </Reveal>
             </div>
@@ -492,7 +476,7 @@ function Home() {
                     </h3>
                     <p className="mt-4 text-sm leading-relaxed text-bone/60">{a.excerpt}</p>
                     <Link to="/journal/$slug" params={{ slug: a.slug }} className="mt-6 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-gold">
-                      Lire l'article <ArrowUpRight size={14} />
+                      {t("cta.readArticle")} <ArrowUpRight size={14} />
                     </Link>
                   </article>
                 </Reveal>
@@ -509,18 +493,14 @@ function Home() {
                 <Reveal>
                   <div className="mb-6 flex items-center gap-4">
                     <span className="gold-rule" />
-                    <span className="eyebrow">Contact</span>
+                    <span className="eyebrow">{t("contact.eyebrow")}</span>
                   </div>
                   <h2 className="font-serif text-[32px] leading-[1.05] text-bone sm:text-5xl lg:text-[56px]">
-                    Rencontrons-nous
+                    {t("contact.title.line1")}
                     <br />
-                    <span className="italic text-gold-soft">à la manufacture.</span>
+                    <span className="italic text-gold-soft">{t("contact.title.line2")}</span>
                   </h2>
-                  <p className="mt-8 max-w-md text-base leading-relaxed text-bone/70">
-                    Nos conseillers vous reçoivent sur rendez-vous, du mardi au
-                    samedi, dans notre salon privé. Chaque visite est unique et
-                    dure environ 2 heures.
-                  </p>
+                  <p className="mt-8 max-w-md text-base leading-relaxed text-bone/70">{t("contact.text")}</p>
                 </Reveal>
 
                 <Reveal delay={120}>
@@ -535,11 +515,11 @@ function Home() {
                     </li>
                     <li className="flex items-start gap-4">
                       <Phone className="mt-0.5 h-5 w-5 shrink-0 text-gold" strokeWidth={1.4} />
-                      <span>+41 32 000 18 87</span>
+                      <a href="tel:+41320001887" className="hover:text-gold">+41 32 000 18 87</a>
                     </li>
                     <li className="flex items-start gap-4">
                       <Mail className="mt-0.5 h-5 w-5 shrink-0 text-gold" strokeWidth={1.4} />
-                      <span>salon@atelier-eclipse.ch</span>
+                      <a href="mailto:salon@atelier-eclipse.ch" className="hover:text-gold">salon@atelier-eclipse.ch</a>
                     </li>
                   </ul>
                 </Reveal>
@@ -547,7 +527,7 @@ function Home() {
                 <Reveal delay={200}>
                   <div className="mt-10 aspect-[16/10] overflow-hidden border border-white/10 grayscale">
                     <iframe
-                      title="Carte — Manufacture Éclipse, La Chaux-de-Fonds"
+                      title="La Chaux-de-Fonds"
                       src="https://www.google.com/maps?q=La+Chaux-de-Fonds,+Suisse&output=embed"
                       className="h-full w-full opacity-80"
                       loading="lazy"

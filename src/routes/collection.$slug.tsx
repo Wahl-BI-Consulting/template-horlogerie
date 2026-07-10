@@ -4,16 +4,18 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
-import { collections, getCollection } from "@/lib/content";
+import { getCollectionBySlug, getCollectionSlugs, getCollections } from "@/lib/content";
+import { useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/collection/$slug")({
   loader: ({ params }) => {
-    const collection = getCollection(params.slug);
-    if (!collection) throw notFound();
-    return { collection };
+    if (!getCollectionSlugs().includes(params.slug)) throw notFound();
+    return { slug: params.slug };
   },
   head: ({ loaderData, params }) => {
-    if (!loaderData) {
+    const slug = loaderData?.slug ?? params.slug;
+    const c = getCollectionBySlug(slug, "fr");
+    if (!c) {
       return {
         meta: [
           { title: "Collection introuvable — Atelier Éclipse" },
@@ -21,8 +23,7 @@ export const Route = createFileRoute("/collection/$slug")({
         ],
       };
     }
-    const c = loaderData.collection;
-    const url = `https://atelier-eclipse.lovable.app/collection/${params.slug}`;
+    const url = `https://atelier-eclipse.lovable.app/collection/${slug}`;
     return {
       meta: [
         { title: `${c.name} — ${c.tagline} | Atelier Éclipse` },
@@ -47,24 +48,42 @@ export const Route = createFileRoute("/collection/$slug")({
       ],
     };
   },
-  notFoundComponent: () => (
+  notFoundComponent: CollectionNotFound,
+  component: CollectionDetail,
+});
+
+function CollectionNotFound() {
+  const { t } = useLang();
+  return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
       <main className="mx-auto max-w-3xl px-6 pb-24 pt-40 text-center lg:pt-48">
-        <h1 className="font-serif text-4xl text-bone">Collection introuvable</h1>
+        <h1 className="font-serif text-4xl text-bone">{t("collection.notFound")}</h1>
         <Link to="/" className="mt-10 inline-flex items-center gap-2 border-b border-gold/40 pb-1 text-[11px] uppercase tracking-[0.28em] text-gold">
-          Retour à l'accueil
+          {t("cta.backHome")}
         </Link>
       </main>
       <Footer />
     </div>
-  ),
-  component: CollectionDetail,
-});
+  );
+}
 
 function CollectionDetail() {
-  const { collection: c } = Route.useLoaderData();
-  const others = collections.filter((x) => x.slug !== c.slug);
+  const { slug } = Route.useLoaderData();
+  const { t, lang } = useLang();
+  const c = getCollectionBySlug(slug, lang)!;
+  const others = getCollections(lang).filter((x) => x.slug !== c.slug);
+
+  const labels: Record<string, string> = {
+    mouvement: t("collection.label.mouvement"),
+    reserve: t("collection.label.reserveFull"),
+    diametre: t("collection.label.case"),
+    materiaux: t("collection.label.materiaux"),
+    frequence: t("collection.label.frequence"),
+    etancheite: t("collection.label.etancheite"),
+    verre: t("collection.label.verre"),
+    bracelet: t("collection.label.bracelet"),
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -72,7 +91,7 @@ function CollectionDetail() {
       <main>
         <section className="mx-auto max-w-7xl px-6 pb-16 pt-32 lg:px-10 lg:pb-24 lg:pt-40">
           <Link to="/" className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-bone/60 transition-colors hover:text-gold">
-            <ArrowLeft size={14} /> La collection
+            <ArrowLeft size={14} /> {t("cta.backCollection")}
           </Link>
 
           <div className="mt-10 grid gap-12 lg:grid-cols-12 lg:gap-16">
@@ -93,7 +112,7 @@ function CollectionDetail() {
               <Reveal>
                 <div className="flex items-center gap-4">
                   <span className="gold-rule" />
-                  <span className="eyebrow">La collection</span>
+                  <span className="eyebrow">{t("collection.eyebrow")}</span>
                 </div>
                 <h1 className="mt-6 font-serif text-4xl leading-[1.05] text-bone sm:text-5xl lg:text-[56px]">
                   {c.name}
@@ -110,7 +129,7 @@ function CollectionDetail() {
                   href="#rendez-vous"
                   className="mt-8 inline-flex items-center justify-center gap-3 bg-gold px-8 py-4 text-[11px] font-medium uppercase tracking-[0.28em] text-ink transition-all duration-500 hover:bg-gold-soft"
                 >
-                  Prendre rendez-vous
+                  {t("cta.appointment")}
                   <ArrowUpRight size={14} />
                 </a>
               </Reveal>
@@ -124,10 +143,10 @@ function CollectionDetail() {
             <Reveal>
               <div className="flex items-center gap-4">
                 <span className="gold-rule" />
-                <span className="eyebrow">Le garde-temps</span>
+                <span className="eyebrow">{t("collection.timepieceEyebrow")}</span>
               </div>
               <div className="mt-8 space-y-6 text-base leading-relaxed text-bone/80">
-                {c.longDescription.map((p: string) => (
+                {c.longDescription.map((p) => (
                   <p key={p.slice(0, 40)}>{p}</p>
                 ))}
               </div>
@@ -141,14 +160,14 @@ function CollectionDetail() {
             <Reveal>
               <div className="flex items-center gap-4">
                 <span className="gold-rule" />
-                <span className="eyebrow">Caractéristiques techniques</span>
+                <span className="eyebrow">{t("collection.techEyebrow")}</span>
               </div>
-              <h2 className="mt-6 font-serif text-3xl text-bone sm:text-4xl">Fiche technique</h2>
+              <h2 className="mt-6 font-serif text-3xl text-bone sm:text-4xl">{t("collection.techTitle")}</h2>
             </Reveal>
             <dl className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
               {(Object.entries(c.specs) as [string, string][]).map(([k, v]) => (
                 <div key={k}>
-                  <dt className="text-[10px] uppercase tracking-[0.24em] text-gold">{labelFor(k)}</dt>
+                  <dt className="text-[10px] uppercase tracking-[0.24em] text-gold">{labels[k] ?? k}</dt>
                   <dd className="mt-3 text-sm leading-relaxed text-bone/85">{v}</dd>
                 </div>
               ))}
@@ -162,11 +181,11 @@ function CollectionDetail() {
             <Reveal>
               <div className="flex items-center gap-4">
                 <span className="gold-rule" />
-                <span className="eyebrow">Galerie</span>
+                <span className="eyebrow">{t("collection.galleryEyebrow")}</span>
               </div>
             </Reveal>
             <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-              {c.gallery.map((g: { src: string; alt: string }, i: number) => (
+              {c.gallery.map((g, i) => (
                 <Reveal key={g.src + i} delay={i * 80}>
                   <figure className="relative aspect-[4/5] overflow-hidden">
                     <img src={g.src} alt={g.alt} loading="lazy" className="h-full w-full object-cover" />
@@ -183,20 +202,17 @@ function CollectionDetail() {
             <Reveal>
               <div className="flex items-center gap-4">
                 <span className="gold-rule" />
-                <span className="eyebrow">Rendez-vous privé</span>
+                <span className="eyebrow">{t("collection.rdvEyebrow")}</span>
               </div>
               <h2 className="mt-6 font-serif text-3xl leading-[1.05] text-bone sm:text-4xl lg:text-5xl">
-                Découvrir la {c.name}
+                {t("collection.rdvTitle")} {c.name}
                 <br />
-                <span className="italic text-gold-soft">au salon.</span>
+                <span className="italic text-gold-soft">{t("collection.rdvTitle2")}</span>
               </h2>
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-bone/70">
-                Nos conseillers vous reçoivent sur rendez-vous, du mardi au
-                samedi, dans notre salon privé de La Chaux-de-Fonds.
-              </p>
+              <p className="mt-6 max-w-xl text-base leading-relaxed text-bone/70">{t("collection.rdvText")}</p>
             </Reveal>
             <div className="mt-10">
-              <ContactForm defaultObjet="Prendre rendez-vous" />
+              <ContactForm defaultObjet={t("form.subject.appointment")} />
             </div>
           </div>
         </section>
@@ -204,13 +220,13 @@ function CollectionDetail() {
         {/* Autres collections */}
         <section className="border-t border-white/5 py-20 lg:py-28">
           <div className="mx-auto max-w-7xl px-6 lg:px-10">
-            <h2 className="font-serif text-3xl text-bone sm:text-4xl">Poursuivre la découverte</h2>
+            <h2 className="font-serif text-3xl text-bone sm:text-4xl">{t("collection.otherTitle")}</h2>
             <div className="mt-12 grid gap-10 md:grid-cols-2">
               {others.map((o) => (
                 <article key={o.slug} className="group flex flex-col">
                   <Link to="/collection/$slug" params={{ slug: o.slug }}>
                     <figure className="relative aspect-[4/3] overflow-hidden bg-[color-mix(in_oklab,var(--ink)_92%,black)]">
-                      <img src={o.image} alt={`Montre ${o.name}`} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105" />
+                      <img src={o.image} alt={o.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105" />
                     </figure>
                   </Link>
                   <h3 className="mt-6 font-serif text-2xl text-bone group-hover:text-gold-soft">
@@ -226,18 +242,4 @@ function CollectionDetail() {
       <Footer />
     </div>
   );
-}
-
-function labelFor(key: string) {
-  const map: Record<string, string> = {
-    mouvement: "Mouvement",
-    reserve: "Réserve de marche",
-    diametre: "Boîtier",
-    materiaux: "Matériaux",
-    frequence: "Fréquence",
-    etancheite: "Étanchéité",
-    verre: "Verre",
-    bracelet: "Bracelet",
-  };
-  return map[key] ?? key;
 }

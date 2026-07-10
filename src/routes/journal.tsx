@@ -3,7 +3,8 @@ import { ArrowUpRight } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { Reveal } from "@/components/site/Reveal";
-import { articles } from "@/lib/content";
+import { getArticles } from "@/lib/content";
+import { useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/journal")({
   component: JournalIndex,
@@ -21,6 +22,9 @@ export const Route = createFileRoute("/journal")({
 });
 
 function JournalIndex() {
+  const { t, lang } = useLang();
+  const articles = getArticles(lang);
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
@@ -28,17 +32,14 @@ function JournalIndex() {
         <Reveal>
           <div className="mb-6 flex items-center gap-4">
             <span className="gold-rule" />
-            <span className="eyebrow">Le journal</span>
+            <span className="eyebrow">{t("journal.eyebrow")}</span>
           </div>
           <h1 className="font-serif text-4xl leading-[1.05] text-bone sm:text-5xl lg:text-[64px]">
-            Chroniques
+            {t("journal.title.line1")}
             <br />
-            <span className="italic text-gold-soft">de la manufacture.</span>
+            <span className="italic text-gold-soft">{t("journal.title.line2")}</span>
           </h1>
-          <p className="mt-8 max-w-xl text-base leading-relaxed text-bone/70">
-            Reportages, portraits d'horlogers, éditions limitées : le journal
-            de la manufacture, publié quatre fois par année.
-          </p>
+          <p className="mt-8 max-w-xl text-base leading-relaxed text-bone/70">{t("journal.intro")}</p>
         </Reveal>
 
         <div className="mt-16 grid gap-12 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
@@ -71,7 +72,7 @@ function JournalIndex() {
                   params={{ slug: a.slug }}
                   className="mt-6 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-gold"
                 >
-                  Lire l'article <ArrowUpRight size={14} />
+                  {t("cta.readArticle")} <ArrowUpRight size={14} />
                 </Link>
               </article>
             </Reveal>
