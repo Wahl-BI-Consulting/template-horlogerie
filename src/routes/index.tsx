@@ -37,8 +37,8 @@ const engagements = [
   { icon: Mountain, title: "Swiss Made intégral", text: "Cent pour cent de nos composants sont pensés et façonnés dans le Jura suisse." },
   { icon: Leaf, title: "Durabilité", text: "Or recyclé certifié, cuirs à tannage végétal, énergie hydraulique." },
   { icon: Gem, title: "Excellence", text: "Chaque garde-temps est signé par le maître horloger qui l'a assemblé." },
-  { icon: Recycle, title: "Production responsable", text: "Une série limitée à quatre cent huitante pièces par an, jamais plus." },
-  { icon: GraduationCap, title: "Transmission", text: "Notre école interne forme chaque année six jeunes horlogers." },
+  { icon: Recycle, title: "Production responsable", text: "Une série limitée à 480 pièces par an, jamais plus." },
+  { icon: GraduationCap, title: "Transmission", text: "Notre école interne forme chaque année 6 jeunes horlogers." },
 ];
 
 function Home() {
@@ -115,9 +115,8 @@ function Home() {
 
             <div className="mt-16 flex items-end justify-between text-[10px] uppercase tracking-[0.3em] text-bone/50 sm:mt-24">
               <div className="hidden sm:block">La Chaux-de-Fonds · Suisse</div>
-              <div className="flex items-center gap-3">
-                <span className="hidden sm:inline">Scroll</span>
-                <span className="block h-10 w-px bg-gradient-to-b from-gold to-transparent" />
+              <div aria-hidden="true" className="flex items-center gap-3">
+                <span className="block h-10 w-px animate-pulse bg-gradient-to-b from-gold to-transparent" />
               </div>
             </div>
           </div>
@@ -136,7 +135,7 @@ function Home() {
             <div className="grid gap-10 lg:grid-cols-12 lg:gap-20">
               <Reveal className="lg:col-span-5">
                 <h2 className="font-serif text-[32px] leading-[1.05] text-bone sm:text-5xl lg:text-[64px]">
-                  Cent trente-huit années
+                  138 années
                   <br />
                   <span className="italic text-gold-soft">d'obsession mécanique.</span>
                 </h2>
@@ -148,13 +147,13 @@ function Home() {
                     Fondée en 1887 par Auguste Vermont dans une ferme du Jura,
                     la manufacture Éclipse n'a jamais cédé aux sirènes de
                     l'industrialisation. Trois générations plus tard, elle
-                    demeure une maison indépendante — septante-deux artisans,
+                    demeure une maison indépendante — 72 artisans,
                     un seul atelier, une même exigence.
                   </p>
                 </Reveal>
                 <Reveal delay={120}>
                   <p className="mt-6 text-base leading-relaxed text-bone/60">
-                    Nous produisons moins de cinq cents garde-temps par an. Chaque
+                    Nous produisons moins de 500 garde-temps par an. Chaque
                     calibre est conçu, usiné, décoré et réglé sous notre toit.
                     Chaque pièce est signée du nom du maître horloger qui l'a
                     assemblée. Le temps, ici, ne se compte pas — il s'éprouve.
@@ -198,7 +197,7 @@ function Home() {
               <dl className="mt-16 grid grid-cols-2 gap-y-10 border-t border-white/10 pt-12 lg:grid-cols-4 lg:gap-8">
                 {[
                   { k: "1887", v: "Année de fondation" },
-                  { k: "72", v: "Artisans horlogers (septante-deux)" },
+                  { k: "72", v: "Artisans horlogers" },
                   { k: "<500", v: "Pièces produites par an" },
                   { k: "600", v: "Points de contrôle par pièce" },
                 ].map((s) => (
@@ -520,7 +519,7 @@ function Home() {
                   <p className="mt-8 max-w-md text-base leading-relaxed text-bone/70">
                     Nos conseillers vous reçoivent sur rendez-vous, du mardi au
                     samedi, dans notre salon privé. Chaque visite est unique et
-                    dure environ deux heures.
+                    dure environ 2 heures.
                   </p>
                 </Reveal>
 
