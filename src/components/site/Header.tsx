@@ -1,0 +1,110 @@
+import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
+
+const links = [
+  { href: "#collection", label: "Collection" },
+  { href: "#savoir-faire", label: "Savoir-faire" },
+  { href: "#ateliers", label: "Ateliers" },
+  { href: "#engagements", label: "Engagements" },
+  { href: "#journal", label: "Journal" },
+  { href: "#contact", label: "Contact" },
+];
+
+export function Header() {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  return (
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+        scrolled
+          ? "backdrop-blur-md bg-[color-mix(in_oklab,var(--ink)_82%,transparent)] border-b border-white/5"
+          : "bg-transparent"
+      }`}
+    >
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-10">
+        <a href="#top" className="group flex items-center gap-3" aria-label="Atelier Éclipse Horlogerie — accueil">
+          <span className="grid h-9 w-9 place-items-center rounded-full border border-gold/60 text-gold transition-transform duration-500 group-hover:rotate-45">
+            <span className="block h-1.5 w-1.5 rounded-full bg-gold" />
+          </span>
+          <span className="flex flex-col leading-none">
+            <span className="font-serif text-[15px] tracking-[0.28em] text-bone">ATELIER ÉCLIPSE</span>
+            <span className="mt-0.5 text-[9px] tracking-[0.42em] text-muted-foreground">HORLOGERIE · SUISSE</span>
+          </span>
+        </a>
+
+        <nav className="hidden lg:flex items-center gap-9" aria-label="Navigation principale">
+          {links.map((l) => (
+            <a
+              key={l.href}
+              href={l.href}
+              className="group relative text-[12px] font-medium uppercase tracking-[0.22em] text-bone/80 transition-colors hover:text-gold"
+            >
+              {l.label}
+              <span className="absolute -bottom-1 left-0 h-px w-0 bg-gold transition-all duration-500 group-hover:w-full" />
+            </a>
+          ))}
+        </nav>
+
+        <a
+          href="#contact"
+          className="hidden lg:inline-flex items-center gap-2 border border-gold/60 px-5 py-2.5 text-[11px] uppercase tracking-[0.28em] text-gold transition-all duration-500 hover:bg-gold hover:text-ink"
+        >
+          Prendre rendez-vous
+        </a>
+
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
+          aria-expanded={open}
+          className="lg:hidden grid h-11 w-11 place-items-center text-bone"
+        >
+          {open ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </div>
+
+      {/* Mobile menu */}
+      <div
+        className={`lg:hidden fixed inset-0 top-20 bg-ink/98 backdrop-blur-xl transition-all duration-500 ${
+          open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        }`}
+      >
+        <nav className="flex flex-col px-8 py-10" aria-label="Navigation mobile">
+          {links.map((l, i) => (
+            <a
+              key={l.href}
+              href={l.href}
+              onClick={() => setOpen(false)}
+              className="border-b border-white/5 py-5 font-serif text-2xl text-bone transition-colors hover:text-gold"
+              style={{ transitionDelay: `${i * 40}ms` }}
+            >
+              {l.label}
+            </a>
+          ))}
+          <a
+            href="#contact"
+            onClick={() => setOpen(false)}
+            className="mt-10 inline-flex items-center justify-center border border-gold/60 px-6 py-4 text-[11px] uppercase tracking-[0.28em] text-gold"
+          >
+            Prendre rendez-vous
+          </a>
+        </nav>
+      </div>
+    </header>
+  );
+}
