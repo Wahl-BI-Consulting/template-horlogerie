@@ -127,7 +127,7 @@ function CollectionDetail() {
                 <span className="eyebrow">Le garde-temps</span>
               </div>
               <div className="mt-8 space-y-6 text-base leading-relaxed text-bone/80">
-                {c.longDescription.map((p) => (
+                {c.longDescription.map((p: string) => (
                   <p key={p.slice(0, 40)}>{p}</p>
                 ))}
               </div>
@@ -146,7 +146,7 @@ function CollectionDetail() {
               <h2 className="mt-6 font-serif text-3xl text-bone sm:text-4xl">Fiche technique</h2>
             </Reveal>
             <dl className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-              {Object.entries(c.specs).map(([k, v]) => (
+              {(Object.entries(c.specs) as [string, string][]).map(([k, v]) => (
                 <div key={k}>
                   <dt className="text-[10px] uppercase tracking-[0.24em] text-gold">{labelFor(k)}</dt>
                   <dd className="mt-3 text-sm leading-relaxed text-bone/85">{v}</dd>
@@ -166,7 +166,7 @@ function CollectionDetail() {
               </div>
             </Reveal>
             <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-              {c.gallery.map((g, i) => (
+              {c.gallery.map((g: { src: string; alt: string }, i: number) => (
                 <Reveal key={g.src + i} delay={i * 80}>
                   <figure className="relative aspect-[4/5] overflow-hidden">
                     <img src={g.src} alt={g.alt} loading="lazy" className="h-full w-full object-cover" />
