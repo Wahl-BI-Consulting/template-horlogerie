@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
-// TODO: replace with your project URL once a project name or custom domain is set.
-const BASE_URL = "";
+const BASE_URL = "https://atelier-eclipse.lovable.app";
 
 interface SitemapEntry {
   path: string;
@@ -15,7 +14,17 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         const entries: SitemapEntry[] = [
-          { path: "/", changefreq: "monthly", priority: "1.0" },
+          { path: "/", changefreq: "weekly", priority: "1.0" },
+          { path: "/journal", changefreq: "weekly", priority: "0.8" },
+          { path: "/collection/heritage-1887", changefreq: "monthly", priority: "0.9" },
+          { path: "/collection/celeste-tourbillon", changefreq: "monthly", priority: "0.9" },
+          { path: "/collection/meridien-chronographe", changefreq: "monthly", priority: "0.9" },
+          { path: "/journal/art-oublie-du-perlage-manuel", changefreq: "monthly", priority: "0.6" },
+          { path: "/journal/elise-vermont-maitre-horloger", changefreq: "monthly", priority: "0.6" },
+          { path: "/journal/celeste-vingt-pieces-anniversaire", changefreq: "monthly", priority: "0.6" },
+          { path: "/mentions-legales", changefreq: "monthly", priority: "0.3" },
+          { path: "/confidentialite", changefreq: "monthly", priority: "0.3" },
+          { path: "/cookies", changefreq: "monthly", priority: "0.3" },
         ];
         const urls = entries.map(
           (e) =>

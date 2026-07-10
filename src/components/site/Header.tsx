@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 
 const links = [
-  { href: "#collection", label: "Collection" },
-  { href: "#savoir-faire", label: "Savoir-faire" },
-  { href: "#ateliers", label: "Ateliers" },
-  { href: "#engagements", label: "Engagements" },
-  { href: "#journal", label: "Journal" },
-  { href: "#contact", label: "Contact" },
+  { href: "/#collection", label: "Collection" },
+  { href: "/#savoir-faire", label: "Savoir-faire" },
+  { href: "/#ateliers", label: "Ateliers" },
+  { href: "/#engagements", label: "Engagements" },
+  { href: "/journal", label: "Journal", route: true as const },
+  { href: "/#contact", label: "Contact" },
 ];
 
 export function Header() {
@@ -37,15 +38,15 @@ export function Header() {
       }`}
     >
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-10">
-        <a href="#top" className="group flex items-center gap-3" aria-label="Atelier Éclipse Horlogerie — accueil">
+        <Link to="/" className="group flex min-w-0 items-center gap-3" aria-label="Atelier Éclipse Horlogerie — accueil">
           <span className="grid h-9 w-9 place-items-center rounded-full border border-gold/60 text-gold transition-transform duration-500 group-hover:rotate-45">
             <span className="block h-1.5 w-1.5 rounded-full bg-gold" />
           </span>
-          <span className="flex flex-col leading-none">
-            <span className="font-serif text-[15px] tracking-[0.28em] text-bone">ATELIER ÉCLIPSE</span>
-            <span className="mt-0.5 text-[9px] tracking-[0.42em] text-muted-foreground">HORLOGERIE · SUISSE</span>
+          <span className="flex min-w-0 flex-col leading-none">
+            <span className="truncate font-serif text-[13px] tracking-[0.24em] text-bone sm:text-[15px] sm:tracking-[0.28em]">ATELIER ÉCLIPSE</span>
+            <span className="mt-0.5 hidden text-[9px] tracking-[0.42em] text-muted-foreground sm:block">HORLOGERIE · SUISSE</span>
           </span>
-        </a>
+        </Link>
 
         <nav className="hidden lg:flex items-center gap-9" aria-label="Navigation principale">
           {links.map((l) => (
@@ -61,7 +62,7 @@ export function Header() {
         </nav>
 
         <a
-          href="#contact"
+          href="/#contact"
           className="hidden lg:inline-flex items-center gap-2 border border-gold/60 px-5 py-2.5 text-[11px] uppercase tracking-[0.28em] text-gold transition-all duration-500 hover:bg-gold hover:text-ink"
         >
           Prendre rendez-vous
@@ -72,7 +73,7 @@ export function Header() {
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
           aria-expanded={open}
-          className="lg:hidden grid h-11 w-11 place-items-center text-bone"
+          className="lg:hidden -mr-2 grid h-11 w-11 shrink-0 place-items-center text-bone"
         >
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
@@ -84,7 +85,7 @@ export function Header() {
           open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
       >
-        <nav className="flex flex-col px-8 py-10" aria-label="Navigation mobile">
+        <nav className="flex flex-col px-6 py-8" aria-label="Navigation mobile">
           {links.map((l, i) => (
             <a
               key={l.href}
@@ -97,9 +98,9 @@ export function Header() {
             </a>
           ))}
           <a
-            href="#contact"
+            href="/#contact"
             onClick={() => setOpen(false)}
-            className="mt-10 inline-flex items-center justify-center border border-gold/60 px-6 py-4 text-[11px] uppercase tracking-[0.28em] text-gold"
+            className="mt-8 inline-flex items-center justify-center border border-gold/60 px-6 py-4 text-[11px] uppercase tracking-[0.28em] text-gold"
           >
             Prendre rendez-vous
           </a>
