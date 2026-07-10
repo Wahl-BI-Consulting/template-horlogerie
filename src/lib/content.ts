@@ -12,6 +12,15 @@ import galleryAtelier from "@/assets/gallery-atelier.jpg";
 import galleryMachine from "@/assets/gallery-machine.jpg";
 import atelierWatchmaker from "@/assets/atelier-watchmaker.jpg";
 
+import type { Lang } from "./i18n";
+
+type LocStr = { fr: string; en: string };
+type LocArr = { fr: string[]; en: string[] };
+const L = (fr: string, en: string): LocStr => ({ fr, en });
+const LA = (fr: string[], en: string[]): LocArr => ({ fr, en });
+const p = (v: LocStr, lang: Lang) => (lang === "en" ? v.en : v.fr);
+const pa = (v: LocArr, lang: Lang) => (lang === "en" ? v.en : v.fr);
+
 export type Collection = {
   slug: string;
   name: string;
