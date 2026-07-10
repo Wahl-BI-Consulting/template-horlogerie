@@ -77,14 +77,33 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Atelier Éclipse Horlogerie — Haute Horlogerie Suisse" },
+      {
+        name: "description",
+        content:
+          "Manufacture horlogère suisse indépendante. Garde-temps mécaniques d'exception, façonnés à la main dans nos ateliers de Haute-Horlogerie.",
+      },
+      { name: "author", content: "Atelier Éclipse Horlogerie" },
+      { name: "theme-color", content: "#0b0b0a" },
+      { property: "og:site_name", content: "Atelier Éclipse Horlogerie" },
+      { property: "og:title", content: "Atelier Éclipse Horlogerie — Haute Horlogerie Suisse" },
+      {
+        property: "og:description",
+        content:
+          "Le temps façonné avec précision. Manufacture indépendante suisse — production limitée, savoir-faire d'exception.",
+      },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "/" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      {
+        name: "twitter:title",
+        content: "Atelier Éclipse Horlogerie — Haute Horlogerie Suisse",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "Le temps façonné avec précision. Manufacture indépendante suisse.",
+      },
     ],
     links: [
       {
@@ -92,6 +111,33 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Inter+Tight:wght@300;400;500;600&display=swap",
+      },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "Atelier Éclipse Horlogerie",
+          description:
+            "Manufacture horlogère suisse indépendante fondée en 1887. Garde-temps mécaniques d'exception, production strictement limitée.",
+          foundingDate: "1887",
+          foundingLocation: "La Chaux-de-Fonds, Suisse",
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: "12 Rue de la Manufacture",
+            addressLocality: "La Chaux-de-Fonds",
+            postalCode: "2300",
+            addressCountry: "CH",
+          },
+        }),
+      },
     ],
   }),
   shellComponent: RootShell,
