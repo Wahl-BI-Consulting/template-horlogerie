@@ -96,7 +96,7 @@ function ArticleDetail() {
           </figure>
 
           <div className="mt-12 space-y-6 text-base leading-relaxed text-bone/80">
-            {article.body.map((p) => (
+            {article.body.map((p: string) => (
               <p key={p.slice(0, 40)}>{p}</p>
             ))}
           </div>
