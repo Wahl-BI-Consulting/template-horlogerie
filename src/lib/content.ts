@@ -48,12 +48,12 @@ export const collections: Collection[] = [
       "L'expression pure du garde-temps classique. Cadran laqué noir profond, aiguilles feuille en or jaune, boîtier trois pièces façonné dans la tradition.",
     longDescription: [
       "Née en 1887 avec la manufacture elle-même, la ligne Héritage incarne notre vocabulaire classique. Le boîtier trois pièces, entièrement usiné dans l'or jaune 18 carats, épouse la ligne minimale d'un garde-temps de dévotion.",
-      "Le calibre AE-321, développé et assemblé sous notre toit, offre une réserve de marche de septante-deux heures. Ses ponts sont anglés, adoucis puis polis à la main — un travail qui demande trois jours pour un seul mouvement.",
+      "Le calibre AE-321, développé et assemblé sous notre toit, offre une réserve de marche de 72 heures. Ses ponts sont anglés, adoucis puis polis à la main — un travail qui demande 3 jours pour un seul mouvement.",
       "Chaque exemplaire est numéroté et livré dans un écrin de noyer massif du Jura, accompagné du certificat d'origine signé par le maître horloger.",
     ],
     specs: {
       mouvement: "Calibre AE-321, automatique manufacture",
-      reserve: "72 heures (septante-deux)",
+      reserve: "72 heures",
       diametre: "39 mm — épaisseur 8,4 mm",
       materiaux: "Or jaune 18 ct · Bracelet alligator brun cousu main",
       frequence: "28 800 alternances/heure (4 Hz)",
@@ -77,12 +77,12 @@ export const collections: Collection[] = [
       "Un manifeste mécanique. Mouvement squeletté, tourbillon volant apparent, architecture ouverte sur la lumière.",
     longDescription: [
       "La Céleste est notre pièce de manifeste. Chaque pont a été retravaillé pour n'offrir au regard que la matière strictement nécessaire — un exercice d'orfèvrerie mécanique qui dévoile le tourbillon volant à six heures.",
-      "Le calibre AE-908, développé sur quatre années, atteint une réserve de nonante-six heures grâce à un double barillet en série. La cage du tourbillon, taillée dans un seul bloc de titane, pèse moins de 0,3 gramme.",
-      "Les finitions — anglage miroir, perlage, colimaçonnage — sont exclusivement manuelles. Un maître horloger consacre plus de deux cents heures à un seul mouvement.",
+      "Le calibre AE-908, développé sur 4 années, atteint une réserve de 96 heures grâce à un double barillet en série. La cage du tourbillon, taillée dans un seul bloc de titane, pèse moins de 0,3 gramme.",
+      "Les finitions — anglage miroir, perlage, colimaçonnage — sont exclusivement manuelles. Un maître horloger consacre plus de 200 heures à un seul mouvement.",
     ],
     specs: {
       mouvement: "Calibre AE-908, tourbillon volant manuel",
-      reserve: "96 heures (nonante-six)",
+      reserve: "96 heures",
       diametre: "41 mm — épaisseur 10,2 mm",
       materiaux: "Or rose 18 ct · Bracelet alligator noir cousu main",
       frequence: "21 600 alternances/heure (3 Hz)",
@@ -106,12 +106,12 @@ export const collections: Collection[] = [
       "L'élégance sportive du chronographe suisse. Compteurs guillochés or, échelle tachymétrique gravée, poussoirs rectangulaires.",
     longDescription: [
       "Le Méridien réinterprète le chronographe des années 1950, l'époque où la précision se lisait au dixième. Son cadran argenté, guilloché à la main sur nos anciennes machines à graver, présente deux compteurs et une échelle tachymétrique gravée à même le rehaut.",
-      "Le calibre AE-450 est un chronographe à roue à colonnes et embrayage vertical — la construction la plus noble du genre. Sa réserve atteint soixante-cinq heures ; sa précision, cinq secondes par jour.",
-      "Le boîtier en acier poli-brossé mesure quarante millimètres, une proportion pensée pour habiter le poignet sans jamais le charger.",
+      "Le calibre AE-450 est un chronographe à roue à colonnes et embrayage vertical — la construction la plus noble du genre. Sa réserve atteint 65 heures ; sa précision, 5 secondes par jour.",
+      "Le boîtier en acier poli-brossé mesure 40 millimètres, une proportion pensée pour habiter le poignet sans jamais le charger.",
     ],
     specs: {
       mouvement: "Calibre AE-450, chronographe automatique roue à colonnes",
-      reserve: "65 heures (soixante-cinq)",
+      reserve: "65 heures",
       diametre: "40 mm — épaisseur 12,1 mm",
       materiaux: "Acier poli-brossé · Bracelet alligator noir cousu main",
       frequence: "28 800 alternances/heure (4 Hz)",
