@@ -191,7 +191,19 @@ export function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col-reverse items-start justify-between gap-6 border-t border-white/5 pt-8 text-[11px] uppercase tracking-[0.24em] text-bone/40 md:flex-row md:items-center">
-          <span>© {new Date().getFullYear()} {t("footer.copyright")}</span>
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>© {new Date().getFullYear()} {t("footer.copyright")}</span>
+            <span className="text-bone/25">·</span>
+            <a
+              href="https://wahl-bi-consulting.ch"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-bone/50 transition-colors hover:text-gold"
+            >
+              Démonstration réalisée par Wahl BI Consulting
+              <ArrowUpRight size={11} strokeWidth={1.6} />
+            </a>
+          </span>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <LanguageSwitcher className="md:hidden" />
             <Link to="/mentions-legales" className="hover:text-gold">{t("footer.mentions")}</Link>
