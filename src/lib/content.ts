@@ -1,17 +1,3 @@
-import watchHeritage from "@/assets/watch-heritage.jpg";
-import watchCeleste from "@/assets/watch-celeste.jpg";
-import watchMeridien from "@/assets/watch-meridien.jpg";
-import craftAnglage from "@/assets/craft-anglage.jpg";
-import craftAssembly from "@/assets/craft-assembly.jpg";
-import craftMachining from "@/assets/craft-machining.jpg";
-import craftRegulation from "@/assets/craft-regulation.jpg";
-import craftQuality from "@/assets/craft-quality.jpg";
-import craftDesign from "@/assets/craft-design.jpg";
-import galleryMacro from "@/assets/gallery-macro.jpg";
-import galleryAtelier from "@/assets/gallery-atelier.jpg";
-import galleryMachine from "@/assets/gallery-machine.jpg";
-import atelierWatchmaker from "@/assets/atelier-watchmaker.jpg";
-
 import type { Lang } from "./i18n";
 
 type LocStr = { fr: string; en: string };
@@ -55,11 +41,11 @@ const collectionsRaw: CollectionRaw[] = [
       "L'expression pure du garde-temps classique",
       "The pure expression of the classical timepiece",
     ),
-    image: watchHeritage,
+    image: "watch-heritage",
     gallery: [
-      { src: watchHeritage, alt: L("Héritage 1887 — cadran laqué noir et boîtier or jaune", "Héritage 1887 — black lacquer dial and yellow gold case") },
-      { src: galleryMacro, alt: L("Détail macro du balancier du calibre AE-321", "Macro detail of the AE-321 calibre balance wheel") },
-      { src: craftAssembly, alt: L("Assemblage à la main du calibre Héritage", "Hand assembly of the Héritage calibre") },
+      { src: "watch-heritage", alt: L("Héritage 1887 — cadran laqué noir et boîtier or jaune", "Héritage 1887 — black lacquer dial and yellow gold case") },
+      { src: "gallery-macro", alt: L("Détail macro du balancier du calibre AE-321", "Macro detail of the AE-321 calibre balance wheel") },
+      { src: "craft-assembly", alt: L("Assemblage à la main du calibre Héritage", "Hand assembly of the Héritage calibre") },
     ],
     description: L(
       "L'expression pure du garde-temps classique. Cadran laqué noir profond, aiguilles feuille en or jaune, boîtier trois pièces façonné dans la tradition.",
@@ -93,11 +79,11 @@ const collectionsRaw: CollectionRaw[] = [
     slug: "celeste-tourbillon",
     name: "Céleste Tourbillon",
     tagline: L("Un manifeste mécanique", "A mechanical manifesto"),
-    image: watchCeleste,
+    image: "watch-celeste",
     gallery: [
-      { src: watchCeleste, alt: L("Céleste Tourbillon — mouvement squelette en or rose", "Céleste Tourbillon — skeleton movement in rose gold") },
-      { src: craftAnglage, alt: L("Anglage des ponts du calibre Céleste", "Chamfering of the Céleste calibre bridges") },
-      { src: galleryMacro, alt: L("Détail du tourbillon volant à six heures", "Detail of the flying tourbillon at six o'clock") },
+      { src: "watch-celeste", alt: L("Céleste Tourbillon — mouvement squelette en or rose", "Céleste Tourbillon — skeleton movement in rose gold") },
+      { src: "craft-anglage", alt: L("Anglage des ponts du calibre Céleste", "Chamfering of the Céleste calibre bridges") },
+      { src: "gallery-macro", alt: L("Détail du tourbillon volant à six heures", "Detail of the flying tourbillon at six o'clock") },
     ],
     description: L(
       "Un manifeste mécanique. Mouvement squeletté, tourbillon volant apparent, architecture ouverte sur la lumière.",
@@ -131,11 +117,11 @@ const collectionsRaw: CollectionRaw[] = [
     slug: "meridien-chronographe",
     name: "Méridien Chronographe",
     tagline: L("L'élégance sportive du chronographe suisse", "The sporting elegance of the Swiss chronograph"),
-    image: watchMeridien,
+    image: "watch-meridien",
     gallery: [
-      { src: watchMeridien, alt: L("Méridien Chronographe — cadran argenté guilloché", "Méridien Chronographe — silver guilloché dial") },
-      { src: craftMachining, alt: L("Usinage du boîtier acier du Méridien", "Machining of the Méridien steel case") },
-      { src: craftRegulation, alt: L("Réglage du chronographe sur banc de test", "Chronograph regulation on the test bench") },
+      { src: "watch-meridien", alt: L("Méridien Chronographe — cadran argenté guilloché", "Méridien Chronographe — silver guilloché dial") },
+      { src: "craft-machining", alt: L("Usinage du boîtier acier du Méridien", "Machining of the Méridien steel case") },
+      { src: "craft-regulation", alt: L("Réglage du chronographe sur banc de test", "Chronograph regulation on the test bench") },
     ],
     description: L(
       "L'élégance sportive du chronographe suisse. Compteurs guillochés or, échelle tachymétrique gravée, poussoirs rectangulaires.",
@@ -236,7 +222,7 @@ const articlesRaw: ArticleRaw[] = [
       "Reportage dans notre atelier de finition, où une pointe de buis et de la poudre de diamant dessinent encore les décors des ponts.",
       "A reportage from our finishing atelier, where a boxwood point and diamond powder still draw the decoration of the bridges.",
     ),
-    image: craftAnglage,
+    image: "craft-anglage",
     imageAlt: L("Détail d'un pont perlé à la main sous la loupe", "Detail of a hand-perlaged bridge under the loupe"),
     body: LA(
       [
@@ -264,7 +250,7 @@ const articlesRaw: ArticleRaw[] = [
       "30 ans passés à assembler des tourbillons. Rencontre avec la doyenne de nos ateliers, à quelques mois de sa succession.",
       "Thirty years spent assembling tourbillons. A meeting with the doyenne of our ateliers, a few months before her succession.",
     ),
-    image: atelierWatchmaker,
+    image: "atelier-watchmaker",
     imageAlt: L("Élise Vermont, maître horloger, à son établi", "Élise Vermont, master watchmaker, at her workbench"),
     body: LA(
       [
@@ -292,7 +278,7 @@ const articlesRaw: ArticleRaw[] = [
       "Une série strictement numérotée de 20 tourbillons, célébrant les 138 ans de la manufacture. Livraison au printemps 2026.",
       "A strictly numbered series of 20 tourbillons, celebrating the manufacture's 138th year. Delivery in spring 2026.",
     ),
-    image: watchCeleste,
+    image: "watch-celeste",
     imageAlt: L("Céleste Tourbillon édition anniversaire", "Céleste Tourbillon anniversary edition"),
     body: LA(
       [
@@ -364,27 +350,27 @@ type SavoirFaireRaw = {
 };
 
 const savoirFaireRaw: SavoirFaireRaw[] = [
-  { step: "01", image: craftDesign,
+  { step: "01", image: "craft-design",
     title: L("Conception", "Design"),
     alt: L("Planche à dessin d'un calibre", "Calibre design board"),
     text: L("Chaque calibre naît sur la planche à dessin, entre tradition graphique et calcul contemporain.", "Every calibre begins on the drawing board, between graphic tradition and contemporary calculation.") },
-  { step: "02", image: craftMachining,
+  { step: "02", image: "craft-machining",
     title: L("Usinage", "Machining"),
     alt: L("Usinage d'une platine au micron", "Micron machining of a mainplate"),
     text: L("Nos platines et ponts sont taillés au micron dans le laiton doré, puis rhodinés.", "Our mainplates and bridges are cut to the micron from gilded brass, then rhodium-plated.") },
-  { step: "03", image: craftAnglage,
+  { step: "03", image: "craft-anglage",
     title: L("Anglage", "Chamfering"),
     alt: L("Anglage manuel d'un pont", "Hand chamfering of a bridge"),
     text: L("Chaque angle est chanfreiné et poli à la main. Une opération invisible qui définit l'excellence.", "Every angle is chamfered and polished by hand. An invisible operation that defines excellence.") },
-  { step: "04", image: craftAssembly,
+  { step: "04", image: "craft-assembly",
     title: L("Assemblage", "Assembly"),
     alt: L("Assemblage d'un mouvement à l'établi", "Movement assembly at the workbench"),
     text: L("Un maître horloger assemble un mouvement complet — parfois durant plusieurs semaines.", "A master watchmaker assembles a complete movement — sometimes over several weeks.") },
-  { step: "05", image: craftRegulation,
+  { step: "05", image: "craft-regulation",
     title: L("Réglage", "Regulation"),
     alt: L("Réglage sur banc chronographique", "Regulation on the chronographic bench"),
     text: L("Le mouvement est ajusté dans cinq positions afin d'atteindre une précision chronométrique.", "The movement is adjusted in five positions to reach chronometric precision.") },
-  { step: "06", image: craftQuality,
+  { step: "06", image: "craft-quality",
     title: L("Contrôle qualité", "Quality control"),
     alt: L("Contrôle qualité final sous loupe", "Final quality control under the loupe"),
     text: L("Six cents points de contrôle avant qu'une pièce ne quitte la manufacture.", "Six hundred quality checkpoints before a piece leaves the manufacture.") },
@@ -404,8 +390,8 @@ export const getSavoirFaire = (lang: Lang): SavoirFaireItem[] =>
 /* ================= GALLERY ================= */
 
 export const getGalleryImages = (lang: Lang) => ({
-  atelier: { src: galleryAtelier, alt: s(L("Vue d'ensemble de l'atelier principal, éclairé par des fenêtres nord", "Overview of the main atelier, lit by north-facing windows"), lang) },
-  machine: { src: galleryMachine, alt: s(L("Tour d'horloger vintage en laiton dans l'atelier de mécanique", "Vintage brass watchmaker's lathe in the mechanics atelier"), lang) },
-  macro: { src: galleryMacro, alt: s(L("Macro d'un balancier et de sa spirale bleue", "Macro of a balance wheel and its blue hairspring"), lang) },
-  watchmaker: { src: atelierWatchmaker, alt: s(L("Horloger travaillant à la loupe binoculaire", "Watchmaker working through the binocular loupe"), lang) },
+  atelier: { src: "gallery-atelier", alt: s(L("Vue d'ensemble de l'atelier principal, éclairé par des fenêtres nord", "Overview of the main atelier, lit by north-facing windows"), lang) },
+  machine: { src: "gallery-machine", alt: s(L("Tour d'horloger vintage en laiton dans l'atelier de mécanique", "Vintage brass watchmaker's lathe in the mechanics atelier"), lang) },
+  macro: { src: "gallery-macro", alt: s(L("Macro d'un balancier et de sa spirale bleue", "Macro of a balance wheel and its blue hairspring"), lang) },
+  watchmaker: { src: "atelier-watchmaker", alt: s(L("Horloger travaillant à la loupe binoculaire", "Watchmaker working through the binocular loupe"), lang) },
 });

@@ -16,13 +16,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { Reveal } from "@/components/site/Reveal";
 import { ContactForm } from "@/components/site/ContactForm";
-
-import heroMovement from "@/assets/hero-movement.jpg";
-import atelierWatchmaker from "@/assets/atelier-watchmaker.jpg";
-import heritageWorkshop from "@/assets/heritage-workshop.jpg";
-import galleryAtelier from "@/assets/gallery-atelier.jpg";
-import galleryMachine from "@/assets/gallery-machine.jpg";
-import galleryMacro from "@/assets/gallery-macro.jpg";
+import { Visual } from "@/components/site/Visual";
 
 import { getArticles, getCollections, getSavoirFaire } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
@@ -65,13 +59,10 @@ function Home() {
             className="absolute inset-0"
             style={{ transform: `translate3d(0, ${scrollY * 0.35}px, 0)` }}
           >
-            <img
-              src={heroMovement}
+            <Visual
+              name="hero-movement"
               alt={lang === "en" ? "Macro of a Swiss mechanical movement — hand-decorated bridges" : "Macro d'un mouvement mécanique suisse — ponts décorés à la main"}
-              width={1920}
-              height={1280}
               className="h-[115%] w-full object-cover"
-              fetchPriority="high"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/40 to-ink" />
             <div className="absolute inset-0 bg-gradient-to-r from-ink/70 via-transparent to-transparent" />
@@ -158,12 +149,9 @@ function Home() {
             <div className="mt-16 grid gap-6 lg:grid-cols-12 lg:gap-8">
               <Reveal className="lg:col-span-7">
                 <figure className="relative aspect-[4/3] overflow-hidden">
-                  <img
-                    src={heritageWorkshop}
+                  <Visual
+                    name="heritage-workshop"
                     alt={lang === "en" ? "Interior view of the manufacture — restored historical atelier" : "Vue intérieure de la manufacture — atelier historique restauré"}
-                    width={1600}
-                    height={1104}
-                    loading="lazy"
                     className="h-full w-full object-cover"
                   />
                 </figure>
@@ -172,12 +160,9 @@ function Home() {
               <div className="flex flex-col justify-end gap-8 lg:col-span-5">
                 <Reveal delay={100}>
                   <figure className="relative aspect-[4/5] overflow-hidden">
-                    <img
-                      src={atelierWatchmaker}
+                    <Visual
+                      name="atelier-watchmaker"
                       alt={lang === "en" ? "A watchmaker assembles a calibre through the binocular loupe" : "Un horloger assemble un calibre à la loupe binoculaire"}
-                      width={1600}
-                      height={1200}
-                      loading="lazy"
                       className="h-full w-full object-cover"
                     />
                   </figure>
@@ -232,12 +217,9 @@ function Home() {
                   <article className="group relative flex h-full flex-col overflow-hidden border border-white/10 bg-card transition-all duration-700 hover:border-gold/40">
                     <Link to="/collection/$slug" params={{ slug: c.slug }} className="block">
                       <div className="relative aspect-[4/5] overflow-hidden bg-ink">
-                        <img
-                          src={c.image}
+                        <Visual
+                          name={c.image}
                           alt={c.gallery[0]?.alt ?? c.name}
-                          width={1200}
-                          height={1500}
-                          loading="lazy"
                           className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent" />
@@ -298,12 +280,9 @@ function Home() {
                 <Reveal key={s.step} as="li">
                   <div className={`grid gap-8 lg:grid-cols-12 lg:gap-16 ${i % 2 === 1 ? "lg:[&>figure]:col-start-7" : ""}`}>
                     <figure className={`relative aspect-[4/3] overflow-hidden lg:col-span-7 ${i % 2 === 1 ? "lg:order-2" : ""}`}>
-                      <img
-                        src={s.image}
+                      <Visual
+                        name={s.image}
                         alt={s.alt}
-                        width={1400}
-                        height={1000}
-                        loading="lazy"
                         className="h-full w-full object-cover"
                       />
                     </figure>
@@ -344,48 +323,36 @@ function Home() {
             <div className="mt-14 grid gap-4 lg:grid-cols-12 lg:gap-6">
               <Reveal className="lg:col-span-8">
                 <figure className="relative aspect-[16/10] overflow-hidden">
-                  <img
-                    src={galleryAtelier}
+                  <Visual
+                    name="gallery-atelier"
                     alt={lang === "en" ? "Main atelier — overview, north light" : "Atelier principal — vue d'ensemble, lumière du nord"}
-                    width={1600}
-                    height={1000}
-                    loading="lazy"
                     className="h-full w-full object-cover"
                   />
                 </figure>
               </Reveal>
               <Reveal className="lg:col-span-4" delay={120}>
                 <figure className="relative aspect-[4/5] h-full overflow-hidden">
-                  <img
-                    src={galleryMachine}
+                  <Visual
+                    name="gallery-machine"
                     alt={lang === "en" ? "Vintage brass watchmaker's lathe in the mechanics atelier" : "Tour d'horloger ancien en laiton dans l'atelier de mécanique"}
-                    width={1200}
-                    height={1500}
-                    loading="lazy"
                     className="h-full w-full object-cover"
                   />
                 </figure>
               </Reveal>
               <Reveal className="lg:col-span-5" delay={80}>
                 <figure className="relative aspect-[4/3] overflow-hidden">
-                  <img
-                    src={galleryMacro}
+                  <Visual
+                    name="gallery-macro"
                     alt={lang === "en" ? "Macro of a balance wheel and its blue hairspring" : "Macro d'un balancier et de sa spirale bleue"}
-                    width={1400}
-                    height={1000}
-                    loading="lazy"
                     className="h-full w-full object-cover"
                   />
                 </figure>
               </Reveal>
               <Reveal className="lg:col-span-7" delay={160}>
                 <figure className="relative aspect-[16/10] overflow-hidden">
-                  <img
-                    src={atelierWatchmaker}
+                  <Visual
+                    name="atelier-watchmaker"
                     alt={lang === "en" ? "Watchmaker at the binocular loupe, assembling a calibre" : "Horloger à la loupe binoculaire, assemblant un calibre"}
-                    width={1600}
-                    height={1200}
-                    loading="lazy"
                     className="h-full w-full object-cover"
                   />
                 </figure>
@@ -456,12 +423,9 @@ function Home() {
                   <article className="group flex h-full flex-col">
                     <Link to="/journal/$slug" params={{ slug: a.slug }}>
                       <figure className="relative aspect-[4/5] overflow-hidden">
-                        <img
-                          src={a.image}
+                        <Visual
+                          name={a.image}
                           alt={a.imageAlt}
-                          width={1200}
-                          height={1500}
-                          loading="lazy"
                           className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105"
                         />
                       </figure>

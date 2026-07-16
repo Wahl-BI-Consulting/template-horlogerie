@@ -4,6 +4,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Reveal } from "@/components/site/Reveal";
+import { Visual } from "@/components/site/Visual";
 import { getCollectionBySlug, getCollectionSlugs, getCollections } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
 
@@ -97,12 +98,9 @@ function CollectionDetail() {
           <div className="mt-10 grid gap-12 lg:grid-cols-12 lg:gap-16">
             <Reveal className="lg:col-span-7">
               <figure className="relative aspect-[4/5] overflow-hidden bg-[color-mix(in_oklab,var(--ink)_92%,black)]">
-                <img
-                  src={c.image}
+                <Visual
+                  name={c.image}
                   alt={c.gallery[0]?.alt ?? c.name}
-                  width={1200}
-                  height={1500}
-                  fetchPriority="high"
                   className="h-full w-full object-cover"
                 />
               </figure>
@@ -188,7 +186,7 @@ function CollectionDetail() {
               {c.gallery.map((g, i) => (
                 <Reveal key={g.src + i} delay={i * 80}>
                   <figure className="relative aspect-[4/5] overflow-hidden">
-                    <img src={g.src} alt={g.alt} loading="lazy" className="h-full w-full object-cover" />
+                    <Visual name={g.src} alt={g.alt} className="h-full w-full object-cover" />
                   </figure>
                 </Reveal>
               ))}
@@ -226,7 +224,7 @@ function CollectionDetail() {
                 <article key={o.slug} className="group flex flex-col">
                   <Link to="/collection/$slug" params={{ slug: o.slug }}>
                     <figure className="relative aspect-[4/3] overflow-hidden bg-[color-mix(in_oklab,var(--ink)_92%,black)]">
-                      <img src={o.image} alt={o.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105" />
+                      <Visual name={o.image} alt={o.name} className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105" />
                     </figure>
                   </Link>
                   <h3 className="mt-6 font-serif text-2xl text-bone group-hover:text-gold-soft">

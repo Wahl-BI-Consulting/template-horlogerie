@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Clock, User } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { Visual } from "@/components/site/Visual";
 import { getArticleBySlug, getArticleNeighbors, getArticles, getArticleSlugs } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
 
@@ -104,11 +105,9 @@ function ArticleDetail() {
           </div>
 
           <figure className="mt-12 aspect-[4/3] overflow-hidden">
-            <img
-              src={article.image}
+            <Visual
+              name={article.image}
               alt={article.imageAlt}
-              width={1600}
-              height={1200}
               className="h-full w-full object-cover"
             />
           </figure>
@@ -178,7 +177,7 @@ function ArticleDetail() {
                   <article key={a.slug} className="group flex flex-col">
                     <Link to="/journal/$slug" params={{ slug: a.slug }}>
                       <figure className="relative aspect-[16/10] overflow-hidden">
-                        <img src={a.image} alt={a.imageAlt} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105" />
+                        <Visual name={a.image} alt={a.imageAlt} className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105" />
                       </figure>
                     </Link>
                     <div className="mt-5 text-[10px] uppercase tracking-[0.28em] text-gold">{a.tag}</div>

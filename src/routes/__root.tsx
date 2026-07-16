@@ -113,8 +113,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Manufacture horlogère suisse indépendante. Garde-temps mécaniques d'exception, façonnés à la main dans nos ateliers de Haute-Horlogerie.",
       },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/199fb3f3-d0a6-4666-9626-be6889981d34/id-preview-c77e7958--ebd61fac-8948-484b-94ee-b19f08595836.lovable.app-1783673830182.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/199fb3f3-d0a6-4666-9626-be6889981d34/id-preview-c77e7958--ebd61fac-8948-484b-94ee-b19f08595836.lovable.app-1783673830182.png" },
     ],
     links: [
       {

@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { Reveal } from "@/components/site/Reveal";
+import { Visual } from "@/components/site/Visual";
 import { getArticles } from "@/lib/content";
 import { useLang } from "@/lib/i18n";
 
@@ -48,12 +49,9 @@ function JournalIndex() {
               <article className="group flex h-full flex-col">
                 <Link to="/journal/$slug" params={{ slug: a.slug }} className="block">
                   <figure className="relative aspect-[4/5] overflow-hidden">
-                    <img
-                      src={a.image}
+                    <Visual
+                      name={a.image}
                       alt={a.imageAlt}
-                      width={1200}
-                      height={1500}
-                      loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105"
                     />
                   </figure>
