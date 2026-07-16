@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Atelier Éclipse — manufacture horlogère suisse à La Chaux-de-Fonds. Démonstration réalisée par Wahl BI Consulting.">
+<link rel="icon" href="data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'><text%20y='.9em'%20font-size='90'>🕰️</text></svg>">
+<title>Atelier Éclipse — Manufacture horlogère, La Chaux-de-Fonds</title>
+<style>
+  /* ============================================================
+     ATELIER ÉCLIPSE — site de démonstration fictif
+     Réalisé par Wahl BI Consulting. Aucune photo : tout est
+     dessiné en CSS et SVG. 100% autonome, aucune requête externe.
+     Direction : nocturne charbon + or gravé + blanc os.
+     Monde volontairement sombre (haute horlogerie nocturne).
+     ============================================================ */
+
+  :root{
+    color-scheme: dark;
+    --ink:        #0a0806;
+    --ink-2:      #0d0b09;
+    --panel:      #15110c;
+    --panel-2:    #1b160f;
+    --raise:      #221b12;
+    --line:       rgba(201,168,106,.22);
+    --line-soft:  rgba(201,168,106,.12);
+    --line-strong:rgba(201,168,106,.42);
+    --gold:       #c9a86a;
+    --gold-hi:    #e8d3a0;
+    --gold-deep:  #8a6d3c;
+    --bone:       #ece3d0;
+    --muted:      #a99c86;
+    --muted-2:    #7d7261;
+    --ruby:       #8c3a45;
+
+    --serif: ui-serif, Georgia, "Times New Roman", "Iowan Old Style", Cambria, serif;
+    --sans:  ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+    --wrap: 1180px;
+    --gutter: clamp(1.15rem, 4vw, 4rem);
+    --radius: 3px;
+  }
+
+  /* ---- reset-ish ---- */
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{ margin:0; }
+
+  body{
+    background:
+      radial-gradient(1200px 780px at 78% -8%, rgba(201,168,106,.10), transparent 60%),
+      radial-gradient(900px 640px at 8% 108%, rgba(138,109,60,.08), transparent 60%),
+      linear-gradient(180deg, var(--ink) 0%, var(--ink-2) 40%, #080705 100%);
+    background-attachment: fixed;
+    color: var(--bone);
+    font-family: var(--sans);
+    font-size: clamp(1rem, .96rem + .18vw, 1.075rem);
+    line-height: 1.72;
+    letter-spacing: .1px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  ::selection{ background: rgba(201,168,106,.28); color:#fff; }
+
+  a{ color: var(--gold); text-decoration: none; }
+  img{ max-width:100%; }
+  svg{ display:block; }
+
+  /* ---- focus ---- */
+  :focus-visible{
+    outline: 2px solid var(--gold-hi);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .skip{
+    position:absolute; left:12px; top:-60px;
+    background: var(--gold); color:#100c06; font-family:var(--sans);
+    font-weight:600; padding:.6rem 1rem; border-radius:var(--radius);
+    z-index:200; transition: top .18s ease;
+  }
+  .skip:focus{ top:12px; }
+
+  /* ---- shared layout ---- */
+  .wrap{ width:100%; max-width:var(--wrap); margin-inline:auto; padding-inline:var(--gutter); }
+
+  .section{ position:relative; padding-block: clamp(4.5rem, 9vw, 8rem); }
+  .section + .section{ border-top:1px solid var(--line-soft); }
+
+  .eyebrow{
+    font-family: var(--sans);
+    font-size:.73rem; letter-spacing:.34em; text-transform:uppercase;
+    color: var(--gold); font-weight:600;
+    display:inline-flex; align-items:center; gap:.85rem;
+  }
+  .eyebrow::before{
+    content:""; width:34px; height:1px; background:linear-gradient(90deg, transparent, var(--gold));
+  }
+  .chapter{
+    font-family: var(--serif); font-style:italic;
+    color: var(--muted-2); font-size:.95rem; letter-spacing:.12em;
+  }
+
+  h1,h2,h3,h4{ font-family: var(--serif); font-weight:400; letter-spacing:.005em; text-wrap:balance; }
+
+  .display{
+    font-size: clamp(3.1rem, 11.5vw, 7.4rem);
+    line-height:.94; margin:0; font-weight:400; letter-spacing:.01em;
+    background: linear-gradient(176deg, var(--gold-hi) 0%, var(--gold) 42%, var(--gold-deep) 100%);
+    -webkit-background-clip:text; background-clip:text; color: var(--gold);
+    -webkit-text-fill-color: transparent;
+  }
+  @supports not ((-webkit-background-clip:text) or (background-clip:text)){
+    .display{ color: var(--gold); -webkit-text-fill-color: currentColor; }
+  }
+
+  .h2{ font-size: clamp(2rem, 5vw, 3.25rem); line-height:1.04; margin:.2rem 0 0; color:var(--bone); }
+  .lede{ color: var(--muted); font-size: clamp(1.05rem,1rem + .4vw,1.28rem); line-height:1.6; max-width:62ch; }
+  .prose{ color: var(--muted); max-width:64ch; }
+  .prose strong{ color: var(--bone); font-weight:600; }
+
+  .hair{ height:1px; border:0; background:linear-gradient(90deg, transparent, var(--line-strong), transparent); margin:0; }
+
+  /* =======================================================
+     NAV
+     ======================================================= */
+  .nav{
+    position: sticky; top:0; z-index:100;
+    backdrop-filter: blur(10px);
+    background: linear-gradient(180deg, rgba(8,6,4,.86), rgba(8,6,4,.52));
+    border-bottom:1px solid var(--line-soft);
+  }
+  .nav__inner{
+    display:flex; align-items:center; justify-content:space-between; gap:1rem;
+    min-height:70px;
+  }
+  .brand{ display:flex; align-items:center; gap:.7rem; color:var(--bone); }
+  .brand__word{ font-family:var(--serif); font-size:1.32rem; letter-spacing:.34em; text-transform:uppercase; }
+  .brand__word b{ font-weight:400; color:var(--gold); }
+  .navlinks{ display:flex; align-items:center; gap:2rem; }
+  .navlinks a{
+    color:var(--muted); font-size:.8rem; letter-spacing:.16em; text-transform:uppercase;
+    font-weight:500; transition: color .2s ease; position:relative; padding-block:.35rem;
+  }
+  .navlinks a::after{
+    content:""; position:absolute; left:0; bottom:0; height:1px; width:0;
+    background:var(--gold); transition: width .25s ease;
+  }
+  .navlinks a:hover{ color:var(--bone); }
+  .navlinks a:hover::after{ width:100%; }
+
+  .btn{
+    --bg: transparent;
+    display:inline-flex; align-items:center; gap:.65rem;
+    font-family:var(--sans); font-size:.8rem; letter-spacing:.16em; text-transform:uppercase; font-weight:600;
+    color:var(--bone); background:var(--bg);
+    border:1px solid var(--line-strong); border-radius:var(--radius);
+    padding:.82rem 1.5rem; cursor:pointer;
+    transition: border-color .25s ease, color .25s ease, background .25s ease, box-shadow .25s ease;
+    text-align:center;
+  }
+  .btn:hover{ border-color:var(--gold); color:#fff; box-shadow: inset 0 0 0 1px rgba(201,168,106,.25), 0 6px 30px -14px rgba(201,168,106,.6); }
+  .btn--gold{ background:linear-gradient(176deg,var(--gold-hi),var(--gold-deep)); color:#120d06; border-color:transparent; }
+  .btn--gold:hover{ color:#0d0a05; box-shadow: 0 10px 40px -14px rgba(201,168,106,.85); filter:brightness(1.05); }
+  .btn__dot{ width:5px; height:5px; border-radius:50%; background:currentColor; opacity:.7; }
+
+  .nav .btn{ padding:.62rem 1.1rem; }
+  .nav__burger{ display:none; }
+
+  /* =======================================================
+     HERO
+     ======================================================= */
+  .hero{ position:relative; padding-block: clamp(3rem,7vw,6rem) clamp(3rem,6vw,5.5rem); overflow:hidden; }
+  .hero__grid{
+    display:grid; grid-template-columns: 1.02fr 1.15fr; gap: clamp(2rem,5vw,4.5rem);
+    align-items:center;
+  }
+  .hero__stack{ display:flex; flex-direction:column; gap:1.7rem; }
+  .hero__sub{ color:var(--muted); font-size:clamp(1.05rem,1rem+.5vw,1.32rem); max-width:44ch; line-height:1.62; }
+  .hero__cta{ display:flex; flex-wrap:wrap; gap:1rem; margin-top:.4rem; }
+
+  .movement-frame{
+    position:relative; border:1px solid var(--line);
+    border-radius: 6px;
+    background:
+      radial-gradient(120% 120% at 50% 30%, rgba(201,168,106,.07), transparent 55%),
+      linear-gradient(160deg, var(--panel-2), var(--ink-2) 70%);
+    box-shadow: inset 0 1px 0 rgba(232,211,160,.08), 0 40px 90px -50px rgba(0,0,0,.9);
+    padding: clamp(1rem,2.4vw,1.9rem);
+  }
+  .movement-frame::after{
+    content:"cal. É-1887 · remontage manuel";
+    position:absolute; right:1rem; bottom:.7rem;
+    font-size:.64rem; letter-spacing:.28em; text-transform:uppercase; color:var(--muted-2);
+  }
+  .movement-frame__label{
+    position:absolute; left:1rem; top:.7rem;
+    font-size:.64rem; letter-spacing:.28em; text-transform:uppercase; color:var(--gold);
+  }
+  .movement{ width:100%; height:auto; }
+
+  /* stat band */
+  .stats{
+    display:grid; grid-template-columns:repeat(4,1fr);
+    border-top:1px solid var(--line); margin-top: clamp(3rem,6vw,5rem);
+  }
+  .stat{ padding: clamp(1.3rem,3vw,2rem) 0; text-align:center; border-left:1px solid var(--line-soft); }
+  .stat:first-child{ border-left:0; }
+  .stat b{ display:block; font-family:var(--serif); font-size: clamp(1.9rem,4vw,2.8rem); color:var(--gold); font-weight:400; line-height:1; }
+  .stat span{ display:block; margin-top:.6rem; font-size:.72rem; letter-spacing:.2em; text-transform:uppercase; color:var(--muted-2); }
+
+  /* =======================================================
+     COLLECTION
+     ======================================================= */
+  .sec-head{ display:flex; flex-direction:column; gap:1rem; max-width:60ch; margin-bottom: clamp(2.5rem,5vw,3.75rem); }
+
+  .collection{ display:grid; grid-template-columns:repeat(3,1fr); gap: clamp(1.2rem,2.4vw,2rem); }
+  .watch{
+    display:flex; flex-direction:column;
+    border:1px solid var(--line-soft); border-radius:5px;
+    background: linear-gradient(180deg, var(--panel), var(--ink-2));
+    overflow:hidden; transition: transform .4s cubic-bezier(.2,.7,.2,1), border-color .4s ease, box-shadow .4s ease;
+  }
+  .watch:hover{ transform: translateY(-6px); border-color:var(--line-strong); box-shadow:0 40px 70px -50px rgba(0,0,0,.9), inset 0 1px 0 rgba(232,211,160,.08); }
+  .watch__art{
+    position:relative; aspect-ratio: 4/4.4; display:grid; place-items:center;
+    background:
+      radial-gradient(85% 75% at 50% 32%, rgba(201,168,106,.09), transparent 62%),
+      linear-gradient(180deg, #100c08, #0a0806);
+    border-bottom:1px solid var(--line-soft);
+    padding: clamp(1rem,3vw,2rem);
+  }
+  .watch__art svg{ width:auto; height:100%; max-height:340px; }
+  .watch__body{ padding: clamp(1.2rem,2.4vw,1.6rem); display:flex; flex-direction:column; gap:.7rem; flex:1; }
+  .watch__ref{ font-size:.68rem; letter-spacing:.24em; text-transform:uppercase; color:var(--muted-2); }
+  .watch__name{ font-size:1.55rem; color:var(--bone); margin:0; line-height:1.05; }
+  .watch__desc{ color:var(--muted); font-size:.96rem; line-height:1.6; flex:1; }
+  .watch__foot{ display:flex; align-items:center; justify-content:space-between; padding-top:.85rem; border-top:1px solid var(--line-soft); }
+  .ondemand{ font-family:var(--serif); font-style:italic; color:var(--gold); font-size:1rem; }
+  .watch__more{ font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+
+  /* =======================================================
+     SAVOIR-FAIRE
+     ======================================================= */
+  .craft{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); border-radius:5px; overflow:hidden; }
+  .craft__cell{
+    background:linear-gradient(180deg,var(--panel),var(--ink-2));
+    padding: clamp(1.5rem,3vw,2.2rem);
+    display:flex; flex-direction:column; gap:1rem;
+    transition: background .35s ease;
+  }
+  .craft__cell:hover{ background:linear-gradient(180deg,var(--panel-2),#120d08); }
+  .craft__ico{ width:64px; height:64px; color:var(--gold); }
+  .craft__num{ font-size:.7rem; letter-spacing:.24em; color:var(--muted-2); }
+  .craft__cell h3{ margin:0; font-size:1.28rem; color:var(--bone); }
+  .craft__cell p{ margin:0; color:var(--muted); font-size:.93rem; line-height:1.58; }
+
+  /* =======================================================
+     MANUFACTURE / ATELIERS
+     ======================================================= */
+  .manu{ display:grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem,5vw,4rem); align-items:center; }
+  .manu__scene{
+    position:relative; border:1px solid var(--line); border-radius:6px; overflow:hidden;
+    background: linear-gradient(170deg,#14110c,#0a0806);
+    box-shadow: inset 0 1px 0 rgba(232,211,160,.06), 0 40px 80px -55px #000;
+  }
+  .manu__scene svg{ width:100%; height:auto; }
+  .manu__text{ display:flex; flex-direction:column; gap:1.4rem; }
+  .pull{ font-family:var(--serif); font-size:clamp(1.4rem,2.6vw,1.9rem); color:var(--bone); line-height:1.35; }
+  .pull em{ color:var(--gold); font-style:italic; }
+  .manu__list{ list-style:none; padding:0; margin:.4rem 0 0; display:flex; flex-direction:column; gap:.85rem; }
+  .manu__list li{ display:flex; gap:.9rem; align-items:flex-start; color:var(--muted); font-size:.98rem; }
+  .manu__list li::before{ content:""; margin-top:.62em; flex:0 0 auto; width:18px; height:1px; background:var(--gold); }
+
+  /* =======================================================
+     JOURNAL
+     ======================================================= */
+  .journal{ display:grid; grid-template-columns:repeat(3,1fr); gap: clamp(1.2rem,2.4vw,2rem); }
+  .post{ display:flex; flex-direction:column; border:1px solid var(--line-soft); border-radius:5px; overflow:hidden; background:linear-gradient(180deg,var(--panel),var(--ink-2)); transition: border-color .35s ease, transform .35s ease; }
+  .post:hover{ border-color:var(--line-strong); transform:translateY(-4px); }
+  .post__thumb{ aspect-ratio: 16/9; border-bottom:1px solid var(--line-soft); background:radial-gradient(90% 90% at 50% 30%, rgba(201,168,106,.08), transparent 60%), #0b0806; display:grid; place-items:center; }
+  .post__thumb svg{ width:100%; height:100%; }
+  .post__body{ padding:1.4rem; display:flex; flex-direction:column; gap:.7rem; }
+  .post__meta{ font-size:.68rem; letter-spacing:.22em; text-transform:uppercase; color:var(--muted-2); display:flex; gap:.7rem; align-items:center; }
+  .post__meta span{ color:var(--gold); }
+  .post h3{ margin:0; font-size:1.32rem; line-height:1.15; color:var(--bone); }
+  .post p{ margin:0; color:var(--muted); font-size:.94rem; line-height:1.58; }
+  .post__link{ margin-top:.3rem; font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); }
+
+  /* =======================================================
+     CONTACT
+     ======================================================= */
+  .contact{ display:grid; grid-template-columns: .85fr 1.15fr; gap: clamp(2rem,5vw,4rem); }
+  .contact__aside{ display:flex; flex-direction:column; gap:1.6rem; }
+  .coord{ display:flex; flex-direction:column; gap:.35rem; }
+  .coord dt{ font-size:.7rem; letter-spacing:.22em; text-transform:uppercase; color:var(--muted-2); }
+  .coord dd{ margin:0; color:var(--bone); font-size:1.02rem; }
+  .coord dd a{ color:var(--bone); border-bottom:1px solid var(--line); }
+  .coord dd a:hover{ color:var(--gold); border-color:var(--gold); }
+
+  .form{
+    border:1px solid var(--line); border-radius:6px;
+    background: linear-gradient(170deg,var(--panel-2),var(--ink-2));
+    padding: clamp(1.4rem,3vw,2.3rem);
+    box-shadow: inset 0 1px 0 rgba(232,211,160,.06);
+  }
+  .form__row{ display:grid; grid-template-columns:1fr 1fr; gap:1.1rem; }
+  .field{ display:flex; flex-direction:column; gap:.5rem; margin-bottom:1.1rem; }
+  .field label{ font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+  .field input, .field select, .field textarea{
+    font-family:var(--sans); font-size:1rem; color:var(--bone);
+    background:#0c0906; border:1px solid var(--line); border-radius:var(--radius);
+    padding:.8rem .9rem; width:100%; transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  .field input::placeholder, .field textarea::placeholder{ color:#6c6252; }
+  .field input:focus, .field select:focus, .field textarea:focus{
+    border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,168,106,.14); outline:none;
+  }
+  .field select{ appearance:none; background-image:linear-gradient(45deg,transparent 50%, var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%, transparent 50%); background-position:calc(100% - 20px) center, calc(100% - 14px) center; background-size:6px 6px,6px 6px; background-repeat:no-repeat; }
+  .field textarea{ resize:vertical; min-height:120px; }
+  .consent{ display:flex; gap:.7rem; align-items:flex-start; font-size:.86rem; color:var(--muted); line-height:1.5; }
+  .consent input{ margin-top:.25rem; accent-color:var(--gold); width:16px; height:16px; flex:0 0 auto; }
+  .form__note{ margin:1rem 0 0; font-size:.82rem; color:var(--muted-2); }
+  .form__ok{ margin:1rem 0 0; padding:.85rem 1rem; border:1px solid var(--gold); border-radius:var(--radius); color:var(--gold-hi); background:rgba(201,168,106,.08); font-size:.92rem; }
+  [hidden]{ display:none !important; }
+
+  /* =======================================================
+     LEGAL
+     ======================================================= */
+  .legal{ background:linear-gradient(180deg,#080605,#0a0806); }
+  .disclaimer{
+    border:1px dashed var(--line-strong); border-radius:5px;
+    padding:1.1rem 1.3rem; margin-bottom:2.2rem;
+    color:var(--bone); font-size:.95rem; background:rgba(201,168,106,.05);
+    display:flex; gap:.9rem; align-items:flex-start;
+  }
+  .disclaimer svg{ flex:0 0 auto; color:var(--gold); margin-top:.15rem; }
+  .legal__grid{ display:grid; grid-template-columns:repeat(2,1fr); gap: clamp(1.4rem,3vw,2.4rem); }
+  .legal__grid h3{ font-size:1.05rem; color:var(--gold); margin:0 0 .6rem; letter-spacing:.02em; }
+  .legal__grid p{ margin:.2rem 0; color:var(--muted); font-size:.92rem; }
+  .legal__grid dt{ color:var(--muted-2); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; margin-top:.9rem; }
+  .legal__grid dd{ margin:.15rem 0 0; color:var(--bone); font-size:.95rem; }
+
+  /* =======================================================
+     FOOTER
+     ======================================================= */
+  .footer{ border-top:1px solid var(--line); background:#070504; }
+  .footer__inner{ display:flex; flex-wrap:wrap; gap:1.5rem 2rem; align-items:center; justify-content:space-between; padding-block:2.4rem; }
+  .footer__brand{ display:flex; align-items:center; gap:.8rem; }
+  .footer__brand span{ font-family:var(--serif); letter-spacing:.3em; text-transform:uppercase; color:var(--muted); font-size:1rem; }
+  .footer__credit{ color:var(--muted-2); font-size:.86rem; max-width:52ch; }
+  .footer__credit a{ color:var(--gold); border-bottom:1px solid var(--line); }
+  .footer__credit a:hover{ border-color:var(--gold); color:var(--gold-hi); }
+  .footer__legal-links{ display:flex; gap:1.4rem; flex-wrap:wrap; }
+  .footer__legal-links a{ color:var(--muted); font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; }
+  .footer__legal-links a:hover{ color:var(--gold); }
+
+  /* =======================================================
+     MOTION
+     ======================================================= */
+  .spin{ transform-box: fill-box; transform-origin: center; animation: spin var(--dur,26s) linear infinite; }
+  .spin.rev{ animation-direction: reverse; }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+
+  .balance{ transform-box: fill-box; transform-origin: center; animation: osc 1.1s cubic-bezier(.45,0,.55,1) infinite alternate; }
+  @keyframes osc{ from{ transform: rotate(-19deg);} to{ transform: rotate(19deg);} }
+
+  .corona{ transform-box:fill-box; transform-origin:center; animation: breathe 7s ease-in-out infinite; }
+  @keyframes breathe{ 0%,100%{ opacity:.5;} 50%{ opacity:.9;} }
+
+  .reveal{ opacity:0; transform: translateY(18px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in{ opacity:1; transform:none; }
+
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .spin, .balance, .corona{ animation:none !important; }
+    .reveal{ opacity:1 !important; transform:none !important; transition:none; }
+    *{ scroll-behavior:auto !important; }
+  }
+
+  /* =======================================================
+     RESPONSIVE
+     ======================================================= */
+  @media (max-width: 980px){
+    .hero__grid{ grid-template-columns:1fr; }
+    .hero__stack{ order:-1; }
+    .collection{ grid-template-columns:1fr 1fr; }
+    .craft{ grid-template-columns:1fr 1fr; }
+    .manu{ grid-template-columns:1fr; }
+    .journal{ grid-template-columns:1fr; }
+    .contact{ grid-template-columns:1fr; }
+    .legal__grid{ grid-template-columns:1fr; }
+  }
+  @media (max-width: 760px){
+    .navlinks{ display:none; }
+    .stats{ grid-template-columns:1fr 1fr; }
+    .stat:nth-child(3){ border-left:0; }
+    .stat:nth-child(1), .stat:nth-child(2){ border-bottom:1px solid var(--line-soft); }
+  }
+  @media (max-width: 560px){
+    .collection{ grid-template-columns:1fr; }
+    .craft{ grid-template-columns:1fr; }
+    .form__row{ grid-template-columns:1fr; }
+    .display{ font-size: clamp(2.7rem,17vw,4rem); }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#contenu">Aller au contenu principal</a>
+
+<!-- ============================ NAV ============================ -->
+<header class="nav">
+  <div class="wrap nav__inner">
+    <a class="brand" href="#accueil" aria-label="Atelier Éclipse — accueil">
+      <svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="15" fill="none" stroke="var(--gold)" stroke-width="1.4"/>
+        <circle cx="24.5" cy="18" r="12.5" fill="#08060494"/>
+        <circle cx="24.5" cy="18" r="12.5" fill="none" stroke="var(--gold-deep)" stroke-width=".7" opacity=".7"/>
+      </svg>
+      <span class="brand__word">ATELIER <b>ÉCLIPSE</b></span>
+    </a>
+    <nav class="navlinks" aria-label="Navigation principale">
+      <a href="#collection">Collection</a>
+      <a href="#savoir-faire">Savoir-faire</a>
+      <a href="#manufacture">Manufacture</a>
+      <a href="#journal">Journal</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="btn btn--gold" href="#contact">Prendre rendez-vous</a>
+  </div>
+</header>
+
+<main id="contenu">
+
+  <!-- ============================ HERO ============================ -->
+  <section class="hero section" id="accueil" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="hero__grid">
+
+        <div class="hero__stack reveal">
+          <p class="eyebrow">Manufacture horlogère · La Chaux-de-Fonds · depuis 1887</p>
+          <h1 class="display" id="hero-title">Atelier <br>Éclipse</h1>
+          <p class="hero__sub">L'art de mesurer l'ombre et la lumière. Chaque garde-temps naît d'une même obsession&nbsp;: la précision rendue silencieuse.</p>
+          <div class="hero__cta">
+            <a class="btn btn--gold" href="#contact"><span class="btn__dot" aria-hidden="true"></span>Prendre rendez-vous</a>
+            <a class="btn" href="#collection">Découvrir la collection</a>
+          </div>
+        </div>
+
+        <!-- PIÈCE MAÎTRESSE : mouvement mécanique dessiné en SVG -->
+        <figure class="movement-frame reveal" style="margin:0">
+          <span class="movement-frame__label">Mouvement · Atelier Éclipse</span>
+          <svg class="movement" viewBox="0 0 640 560" role="img" aria-labelledby="mv-title mv-desc">
+            <title id="mv-title">Mouvement mécanique de la manufacture Atelier Éclipse</title>
+            <desc id="mv-desc">Illustration au trait, gravée à l'or : platine, ponts, rubis, rouages du train de finissage et balancier à spiral.</desc>
+
+            <defs>
+              <radialGradient id="plate" cx="46%" cy="34%" r="72%">
+                <stop offset="0%" stop-color="#211a11"/>
+                <stop offset="55%" stop-color="#161009"/>
+                <stop offset="100%" stop-color="#0b0806"/>
+              </radialGradient>
+              <linearGradient id="goldline" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#e8d3a0"/>
+                <stop offset="55%" stop-color="#c9a86a"/>
+                <stop offset="100%" stop-color="#8a6d3c"/>
+              </linearGradient>
+              <radialGradient id="ruby" cx="40%" cy="35%" r="70%">
+                <stop offset="0%" stop-color="#c56b72"/>
+                <stop offset="60%" stop-color="#8c3a45"/>
+                <stop offset="100%" stop-color="#4d1c24"/>
+              </radialGradient>
+              <radialGradient id="jewelGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#d68b90"/>
+                <stop offset="100%" stop-color="#8c3a45" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- corona / éclipse backdrop -->
+            <g class="corona" opacity=".6">
+              <circle cx="320" cy="278" r="252" fill="none" stroke="url(#goldline)" stroke-width="1" stroke-dasharray="2 9" opacity=".55"/>
+              <circle cx="320" cy="278" r="236" fill="none" stroke="var(--gold-deep)" stroke-width=".6" opacity=".4"/>
+            </g>
+
+            <!-- main plate -->
+            <circle cx="320" cy="278" r="222" fill="url(#plate)" stroke="url(#goldline)" stroke-width="1.4"/>
+            <circle cx="320" cy="278" r="222" fill="none" stroke="#000" stroke-width="4" opacity=".35"/>
+            <!-- perlage suggestion -->
+            <g fill="none" stroke="var(--gold-deep)" stroke-width=".5" opacity=".28">
+              <circle cx="320" cy="278" r="200"/><circle cx="320" cy="278" r="176"/>
+            </g>
+
+            <!-- ===== gear train (teeth generated by JS into these groups) ===== -->
+            <!-- Barrel (mainspring) -->
+            <g class="spin" data-gear data-cx="222" data-cy="196" data-r="84" data-teeth="66" data-tooth="8" style="--dur:60s">
+              <circle cx="222" cy="196" r="84" fill="none" stroke="url(#goldline)" stroke-width="1.5"/>
+              <circle cx="222" cy="196" r="60" fill="none" stroke="var(--gold-deep)" stroke-width=".8"/>
+              <g stroke="var(--gold)" stroke-width="1">
+                <path d="M222 136 A60 60 0 0 1 273 226" fill="none" opacity=".5"/>
+                <path d="M222 256 A60 60 0 0 1 171 166" fill="none" opacity=".5"/>
+              </g>
+              <path d="M222 178c9 0 16 7 16 18s-8 20-19 18-16-14-11-23" fill="none" stroke="var(--gold)" stroke-width="1.1" opacity=".8"/>
+            </g>
+
+            <!-- Center wheel -->
+            <g class="spin rev" data-gear data-cx="330" data-cy="300" data-r="66" data-teeth="52" data-tooth="7" style="--dur:40s">
+              <circle cx="330" cy="300" r="66" fill="none" stroke="url(#goldline)" stroke-width="1.4"/>
+              <circle cx="330" cy="300" r="46" fill="none" stroke="var(--gold-deep)" stroke-width=".8"/>
+              <g stroke="var(--gold)" stroke-width="1.1" opacity=".65">
+                <line x1="330" y1="256" x2="330" y2="344"/>
+                <line x1="286" y1="300" x2="374" y2="300"/>
+                <line x1="299" y1="269" x2="361" y2="331"/>
+                <line x1="361" y1="269" x2="299" y2="331"/>
+              </g>
+            </g>
+
+            <!-- Third wheel -->
+            <g class="spin" data-gear data-cx="438" data-cy="372" data-r="44" data-teeth="38" data-tooth="6" style="--dur:26s">
+              <circle cx="438" cy="372" r="44" fill="none" stroke="url(#goldline)" stroke-width="1.3"/>
+              <circle cx="438" cy="372" r="26" fill="none" stroke="var(--gold-deep)" stroke-width=".7"/>
+              <g stroke="var(--gold)" stroke-width="1" opacity=".6">
+                <line x1="438" y1="346" x2="438" y2="398"/><line x1="412" y1="372" x2="464" y2="372"/>
+              </g>
+            </g>
+
+            <!-- Escape wheel -->
+            <g class="spin rev" data-gear data-cx="470" data-cy="252" data-r="26" data-teeth="15" data-tooth="9" data-hook="1" style="--dur:9s">
+              <circle cx="470" cy="252" r="26" fill="none" stroke="url(#goldline)" stroke-width="1.2"/>
+              <circle cx="470" cy="252" r="9" fill="none" stroke="var(--gold-deep)" stroke-width=".7"/>
+            </g>
+
+            <!-- pallet fork -->
+            <g stroke="url(#goldline)" stroke-width="1.4" fill="none" opacity=".9">
+              <path d="M500 296 L487 270 M500 296 L516 285"/>
+              <circle cx="500" cy="300" r="4" fill="var(--gold-deep)"/>
+            </g>
+
+            <!-- ===== Balance wheel + hairspring ===== -->
+            <g>
+              <circle cx="452" cy="392" r="14" fill="url(#jewelGlow)" opacity=".5"/>
+              <path class="hairspring" d="" fill="none" stroke="var(--gold-hi)" stroke-width="1" opacity=".85"/>
+              <g class="balance">
+                <circle cx="452" cy="392" r="70" fill="none" stroke="url(#goldline)" stroke-width="2"/>
+                <circle cx="452" cy="392" r="63" fill="none" stroke="var(--gold-deep)" stroke-width=".7" opacity=".7"/>
+                <g stroke="url(#goldline)" stroke-width="2.4">
+                  <line x1="382" y1="392" x2="522" y2="392"/>
+                  <line x1="452" y1="322" x2="452" y2="462"/>
+                </g>
+                <!-- screwed rim weights -->
+                <g fill="var(--gold)">
+                  <circle cx="452" cy="322" r="3.6"/><circle cx="452" cy="462" r="3.6"/>
+                  <circle cx="382" cy="392" r="3.6"/><circle cx="522" cy="392" r="3.6"/>
+                  <circle cx="402" cy="342" r="3"/><circle cx="502" cy="342" r="3"/>
+                  <circle cx="402" cy="442" r="3"/><circle cx="502" cy="442" r="3"/>
+                </g>
+                <circle cx="452" cy="392" r="7" fill="#0b0806" stroke="url(#goldline)" stroke-width="1.4"/>
+              </g>
+            </g>
+
+            <!-- ===== Bridges (ponts) overlay ===== -->
+            <g fill="#191308" stroke="url(#goldline)" stroke-width="1.4" opacity=".96">
+              <!-- barrel bridge -->
+              <path d="M120 150 q-14 46 8 96 q30 40 92 34 q34 -6 40 -40 q6 -40 -30 -70 q-52 -44 -110 -20 Z" opacity=".9"/>
+              <!-- balance cock -->
+              <path d="M452 392 m-96 0 q-4 -54 44 -70 q40 -12 66 16 q18 22 6 46" fill="none" stroke-width="1.6"/>
+              <path d="M356 392 q-2 -60 52 -74 q52 -12 76 26" fill="#191308" opacity=".55" stroke="none"/>
+            </g>
+            <!-- côtes de Genève on barrel bridge -->
+            <g stroke="var(--gold-deep)" stroke-width=".55" opacity=".4">
+              <line x1="130" y1="176" x2="196" y2="252"/>
+              <line x1="146" y1="166" x2="212" y2="242"/>
+              <line x1="162" y1="158" x2="224" y2="230"/>
+              <line x1="180" y1="154" x2="236" y2="216"/>
+            </g>
+
+            <!-- ===== Jewels (rubis) ===== -->
+            <g>
+              <!-- helper jewel drawn statically; more added around by JS -->
+              <g class="jewel" transform="translate(222,196)"></g>
+              <g class="jewel" transform="translate(330,300)"></g>
+              <g class="jewel" transform="translate(438,372)"></g>
+              <g class="jewel" transform="translate(470,252)"></g>
+              <g class="jewel" transform="translate(452,392)"></g>
+              <g class="jewel" transform="translate(500,300)"></g>
+            </g>
+
+            <!-- ===== Screws (vis bleuies dorées) ===== -->
+            <g stroke="var(--gold-hi)" stroke-width="1.1">
+              <g fill="#0d0a06"><circle cx="124" cy="152" r="6"/></g><line x1="119" y1="150" x2="129" y2="154"/>
+              <g fill="#0d0a06"><circle cx="200" cy="278" r="6"/></g><line x1="196" y1="274" x2="204" y2="282"/>
+              <g fill="#0d0a06"><circle cx="486" cy="330" r="6"/></g><line x1="482" y1="326" x2="490" y2="334"/>
+              <g fill="#0d0a06"><circle cx="356" cy="392" r="6"/></g><line x1="352" y1="388" x2="360" y2="396"/>
+            </g>
+
+            <!-- engraved signature -->
+            <text x="320" y="512" text-anchor="middle" fill="var(--gold)" font-family="ui-serif, Georgia, serif" font-size="15" letter-spacing="5" opacity=".85">ATELIER ÉCLIPSE</text>
+            <text x="320" y="532" text-anchor="middle" fill="var(--muted-2)" font-family="ui-sans-serif, system-ui, sans-serif" font-size="9" letter-spacing="4">LA CHAUX-DE-FONDS · SUISSE</text>
+          </svg>
+        </figure>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats reveal">
+        <div class="stat"><b>1887</b><span>Année de fondation</span></div>
+        <div class="stat"><b>72</b><span>Artisans</span></div>
+        <div class="stat"><b>600</b><span>Points de contrôle</span></div>
+        <div class="stat"><b>&lt;&nbsp;500</b><span>Pièces par an</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ COLLECTION ============================ -->
+  <section class="section" id="collection" aria-labelledby="collection-title">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="eyebrow">Chapitre I · La Collection</p>
+        <h2 class="h2" id="collection-title">Trois écritures d'un même temps</h2>
+        <p class="lede">Chaque référence répond à une conviction : la mesure du temps mérite un langage. Trois montres, trois grammaires, une seule main.</p>
+      </div>
+
+      <div class="collection">
+
+        <!-- Watch 1 : Héritage 1887 -->
+        <article class="watch reveal">
+          <div class="watch__art">
+            <svg viewBox="0 0 300 380" role="img" aria-label="Montre Héritage 1887 : cadran classique à chiffres romains et petite seconde.">
+              <defs>
+                <radialGradient id="dial1" cx="42%" cy="34%" r="72%">
+                  <stop offset="0%" stop-color="#1a140d"/><stop offset="100%" stop-color="#0a0806"/>
+                </radialGradient>
+              </defs>
+              <!-- lugs + strap -->
+              <path d="M108 66 L96 30 Q150 20 204 30 L192 66" fill="none" stroke="var(--gold-deep)" stroke-width="2"/>
+              <path d="M108 314 L96 350 Q150 360 204 350 L192 314" fill="none" stroke="var(--gold-deep)" stroke-width="2"/>
+              <!-- crown -->
+              <rect x="256" y="182" width="18" height="16" rx="3" fill="none" stroke="var(--gold)" stroke-width="2"/>
+              <line x1="248" y1="190" x2="258" y2="190" stroke="var(--gold)" stroke-width="4"/>
+              <!-- case -->
+              <circle cx="150" cy="190" r="126" fill="url(#dial1)" stroke="var(--gold)" stroke-width="2.4"/>
+              <circle cx="150" cy="190" r="112" fill="none" stroke="var(--gold-deep)" stroke-width="1.2"/>
+              <circle cx="150" cy="190" r="104" fill="none" stroke="var(--gold-deep)" stroke-width=".6" opacity=".6"/>
+              <!-- roman numerals -->
+              <g fill="var(--bone)" font-family="ui-serif, Georgia, serif" font-size="15" text-anchor="middle">
+                <text x="150" y="112">XII</text>
+                <text x="238" y="196">III</text>
+                <text x="150" y="285">VI</text>
+                <text x="66" y="196">IX</text>
+                <text x="196" y="128" font-size="11" opacity=".8">I</text>
+                <text x="223" y="156" font-size="11" opacity=".8">II</text>
+                <text x="223" y="238" font-size="11" opacity=".8">IIII</text>
+                <text x="196" y="266" font-size="11" opacity=".8">V</text>
+                <text x="104" y="266" font-size="11" opacity=".8">VII</text>
+                <text x="77" y="238" font-size="11" opacity=".8">VIII</text>
+                <text x="77" y="156" font-size="11" opacity=".8">X</text>
+                <text x="104" y="128" font-size="11" opacity=".8">XI</text>
+              </g>
+              <!-- minute track -->
+              <circle cx="150" cy="190" r="96" fill="none" stroke="var(--gold-deep)" stroke-width=".5" stroke-dasharray="1 6.03" opacity=".7"/>
+              <!-- small seconds subdial -->
+              <circle cx="150" cy="244" r="30" fill="none" stroke="var(--gold-deep)" stroke-width="1"/>
+              <circle cx="150" cy="244" r="30" fill="none" stroke="var(--gold-deep)" stroke-width=".5" stroke-dasharray="1 4.2" opacity=".7"/>
+              <line x1="150" y1="244" x2="150" y2="222" stroke="var(--gold)" stroke-width="1.4"/>
+              <circle cx="150" cy="244" r="2" fill="var(--gold)"/>
+              <!-- dauphine hands -->
+              <path d="M150 190 L150 118 L154 128 L150 190 L146 128 Z" fill="var(--gold-hi)" stroke="var(--gold)" stroke-width=".6"/>
+              <path d="M150 190 L212 214 L200 214 L150 190 L200 206 Z" fill="var(--gold-hi)" stroke="var(--gold)" stroke-width=".6"/>
+              <circle cx="150" cy="190" r="5" fill="#0b0806" stroke="var(--gold)" stroke-width="1.6"/>
+            </svg>
+          </div>
+          <div class="watch__body">
+            <p class="watch__ref">Réf. É-01 · Or rose 39 mm</p>
+            <h3 class="watch__name">Héritage 1887</h3>
+            <p class="watch__desc">La montre de nos origines. Cadran émaillé grand feu, chiffres romains gravés, petite seconde à six heures. Un calibre à remontage manuel qui n'a rien oublié du geste fondateur.</p>
+            <div class="watch__foot">
+              <span class="ondemand">Sur demande</span>
+              <span class="watch__more">Fiche technique</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Watch 2 : Céleste Tourbillon -->
+        <article class="watch reveal">
+          <div class="watch__art">
+            <svg viewBox="0 0 300 380" role="img" aria-label="Montre Céleste Tourbillon : cadran squelette à architecture ouverte et cage de tourbillon.">
+              <path d="M108 66 L96 30 Q150 20 204 30 L192 66" fill="none" stroke="var(--gold-deep)" stroke-width="2"/>
+              <path d="M108 314 L96 350 Q150 360 204 350 L192 314" fill="none" stroke="var(--gold-deep)" stroke-width="2"/>
+              <rect x="256" y="182" width="18" height="16" rx="3" fill="none" stroke="var(--gold)" stroke-width="2"/>
+              <line x1="248" y1="190" x2="258" y2="190" stroke="var(--gold)" stroke-width="4"/>
+              <circle cx="150" cy="190" r="126" fill="#080605" stroke="var(--gold)" stroke-width="2.4"/>
+              <circle cx="150" cy="190" r="112" fill="none" stroke="var(--gold-deep)" stroke-width="1"/>
+              <!-- openwork bridges (skeleton) -->
+              <g fill="none" stroke="var(--gold)" stroke-width="2" opacity=".92">
+                <path d="M150 84 C120 130 120 150 150 176 C182 150 182 130 150 84 Z" opacity=".8"/>
+                <path d="M64 190 C112 168 132 168 150 190 C132 214 112 214 64 190 Z" opacity=".8"/>
+                <path d="M236 190 C188 168 168 168 150 190 C168 214 188 214 236 190 Z" opacity=".8"/>
+                <path d="M120 132 L180 248 M180 132 L120 248" opacity=".35" stroke-width="1"/>
+              </g>
+              <!-- open barrel top -->
+              <circle cx="150" cy="120" r="26" fill="none" stroke="var(--gold-deep)" stroke-width="1"/>
+              <circle cx="150" cy="120" r="26" fill="none" stroke="var(--gold)" stroke-width=".6" stroke-dasharray="2 5"/>
+              <!-- hour indices -->
+              <g stroke="var(--gold)" stroke-width="1.6">
+                <line x1="150" y1="72" x2="150" y2="82"/><line x1="258" y1="190" x2="248" y2="190"/>
+                <line x1="150" y1="308" x2="150" y2="298"/><line x1="42" y1="190" x2="52" y2="190"/>
+              </g>
+              <!-- tourbillon cage at 6 -->
+              <g class="spin" data-nogear style="--dur:18s; transform-box:fill-box; transform-origin:center">
+                <g transform="translate(150,246)">
+                  <circle r="38" fill="#0a0806" stroke="var(--gold)" stroke-width="1.4"/>
+                  <path d="M0 -38 A38 38 0 0 1 33 19 L0 0 Z" fill="none" stroke="var(--gold-hi)" stroke-width="1.4"/>
+                  <path d="M0 -38 A38 38 0 0 0 -33 19 L0 0 Z" fill="none" stroke="var(--gold-deep)" stroke-width="1.2"/>
+                  <circle r="20" fill="none" stroke="var(--gold)" stroke-width="1"/>
+                  <line x1="-38" y1="0" x2="38" y2="0" stroke="var(--gold)" stroke-width="1"/>
+                  <line x1="0" y1="-38" x2="0" y2="38" stroke="var(--gold)" stroke-width="1"/>
+                  <circle r="5" fill="#0b0806" stroke="var(--gold-hi)" stroke-width="1.4"/>
+                </g>
+              </g>
+              <!-- hands -->
+              <line x1="150" y1="190" x2="150" y2="128" stroke="var(--gold-hi)" stroke-width="2.4" stroke-linecap="round"/>
+              <line x1="150" y1="190" x2="196" y2="168" stroke="var(--gold-hi)" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="150" cy="190" r="5" fill="#0b0806" stroke="var(--gold)" stroke-width="1.6"/>
+            </svg>
+          </div>
+          <div class="watch__body">
+            <p class="watch__ref">Réf. É-02 · Or gris 41 mm</p>
+            <h3 class="watch__name">Céleste Tourbillon</h3>
+            <p class="watch__desc">Architecture ouverte, cage de tourbillon en titane poli à la main. Le mécanisme s'expose sans pudeur ; le temps s'affranchit un instant de la gravité, et se donne à voir.</p>
+            <div class="watch__foot">
+              <span class="ondemand">Sur demande</span>
+              <span class="watch__more">Fiche technique</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Watch 3 : Méridien Chronographe -->
+        <article class="watch reveal">
+          <div class="watch__art">
+            <svg viewBox="0 0 300 380" role="img" aria-label="Montre Méridien Chronographe : trois compteurs, échelle tachymétrique et guichet de date.">
+              <defs>
+                <radialGradient id="dial3" cx="42%" cy="34%" r="72%">
+                  <stop offset="0%" stop-color="#181209"/><stop offset="100%" stop-color="#090705"/>
+                </radialGradient>
+              </defs>
+              <path d="M108 66 L96 30 Q150 20 204 30 L192 66" fill="none" stroke="var(--gold-deep)" stroke-width="2"/>
+              <path d="M108 314 L96 350 Q150 360 204 350 L192 314" fill="none" stroke="var(--gold-deep)" stroke-width="2"/>
+              <!-- pushers + crown -->
+              <rect x="256" y="150" width="14" height="12" rx="2" fill="none" stroke="var(--gold)" stroke-width="2"/>
+              <rect x="256" y="218" width="14" height="12" rx="2" fill="none" stroke="var(--gold)" stroke-width="2"/>
+              <rect x="258" y="182" width="18" height="16" rx="3" fill="none" stroke="var(--gold)" stroke-width="2"/>
+              <!-- case + tachymeter bezel -->
+              <circle cx="150" cy="190" r="128" fill="url(#dial3)" stroke="var(--gold)" stroke-width="2.4"/>
+              <circle cx="150" cy="190" r="116" fill="none" stroke="var(--gold-deep)" stroke-width="8" opacity=".18"/>
+              <circle cx="150" cy="190" r="112" fill="none" stroke="var(--gold-deep)" stroke-width="1"/>
+              <g fill="var(--gold)" font-family="ui-sans-serif, system-ui, sans-serif" font-size="8" text-anchor="middle" opacity=".85">
+                <text x="150" y="86">TACHYMÈTRE</text>
+                <text x="236" y="196">300</text><text x="150" y="300">80</text>
+                <text x="68" y="196">120</text><text x="150" y="102">60</text>
+              </g>
+              <circle cx="150" cy="190" r="100" fill="none" stroke="var(--gold-deep)" stroke-width=".5" stroke-dasharray="1 8.2" opacity=".6"/>
+              <!-- luminous baton indices -->
+              <g fill="var(--gold-hi)">
+                <rect x="147" y="98" width="6" height="16" rx="2"/>
+                <rect x="147" y="266" width="6" height="16" rx="2"/>
+              </g>
+              <g stroke="var(--gold)" stroke-width="2" stroke-linecap="round">
+                <line x1="186" y1="106" x2="182" y2="118"/><line x1="214" y1="134" x2="204" y2="142"/>
+                <line x1="86" y1="134" x2="96" y2="142"/><line x1="114" y1="106" x2="118" y2="118"/>
+              </g>
+              <!-- three chrono counters -->
+              <g fill="none" stroke="var(--gold-deep)" stroke-width="1">
+                <circle cx="104" cy="190" r="28"/><circle cx="196" cy="190" r="28"/><circle cx="150" cy="238" r="28"/>
+              </g>
+              <g stroke="var(--gold)" stroke-width="1.2">
+                <line x1="104" y1="190" x2="104" y2="170"/><line x1="196" y1="190" x2="212" y2="190"/><line x1="150" y1="238" x2="150" y2="220"/>
+              </g>
+              <g fill="var(--gold)"><circle cx="104" cy="190" r="2"/><circle cx="196" cy="190" r="2"/><circle cx="150" cy="238" r="2"/></g>
+              <!-- date window at 3 -->
+              <rect x="216" y="180" width="20" height="20" rx="2" fill="#0b0806" stroke="var(--gold)" stroke-width="1.4"/>
+              <text x="226" y="195" text-anchor="middle" fill="var(--bone)" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">17</text>
+              <!-- central hands + chrono seconds -->
+              <path d="M150 190 L150 122 L153 130 L150 190 L147 130 Z" fill="var(--gold-hi)"/>
+              <path d="M150 190 L120 158 L124 156 L150 190 L122 154 Z" fill="var(--gold-hi)"/>
+              <line x1="150" y1="216" x2="150" y2="96" stroke="var(--ruby)" stroke-width="1.4"/>
+              <circle cx="150" cy="190" r="5" fill="#0b0806" stroke="var(--gold)" stroke-width="1.6"/>
+            </svg>
+          </div>
+          <div class="watch__body">
+            <p class="watch__ref">Réf. É-03 · Acier 42 mm</p>
+            <h3 class="watch__name">Méridien Chronographe</h3>
+            <p class="watch__desc">Le chronographe des grandes distances. Trois compteurs, échelle tachymétrique, guichet de date à trois heures. Pensé pour la mesure du mouvement, jusqu'au dernier dixième.</p>
+            <div class="watch__foot">
+              <span class="ondemand">Sur demande</span>
+              <span class="watch__more">Fiche technique</span>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ SAVOIR-FAIRE ============================ -->
+  <section class="section" id="savoir-faire" aria-labelledby="craft-title">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="eyebrow">Chapitre II · Le Savoir-faire</p>
+        <h2 class="h2" id="craft-title">Six gestes, une seule main</h2>
+        <p class="lede">De l'esquisse au dernier réglage, une montre Éclipse traverse les mêmes établis, portée par des artisans qui signent leur ouvrage.</p>
+      </div>
+
+      <div class="craft">
+
+        <div class="craft__cell reveal">
+          <svg class="craft__ico" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M20 12 L44 12 L44 52 L20 52 Z"/>
+            <path d="M26 22 L38 22 M26 30 L38 30 M26 38 L34 38"/>
+            <circle cx="14" cy="10" r="3"/><path d="M14 13 L14 30 M14 30 L20 24 M14 30 L8 24"/>
+          </svg>
+          <span class="craft__num">01</span>
+          <h3>Conception</h3>
+          <p>Le calibre naît sur la planche à dessin, puis dans la modélisation. Chaque roue, chaque pont est calculé avant d'exister.</p>
+        </div>
+
+        <div class="craft__cell reveal">
+          <svg class="craft__ico" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="26" cy="34" r="14"/><circle cx="26" cy="34" r="4"/>
+            <path d="M26 20 L26 14 M26 48 L26 54 M12 34 L6 34 M40 34 L58 34"/>
+            <path d="M46 30 L58 30 L58 38 L46 38 Z"/>
+          </svg>
+          <span class="craft__num">02</span>
+          <h3>Usinage</h3>
+          <p>Platines et ponts sont taillés dans le maillechort, puis décorés. La matière brute devient géométrie.</p>
+        </div>
+
+        <div class="craft__cell reveal">
+          <svg class="craft__ico" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M10 44 L38 16 L46 24 L18 52 Z"/>
+            <path d="M38 16 L44 10 L52 18 L46 24"/>
+            <path d="M14 48 L22 40" stroke-width="1"/>
+          </svg>
+          <span class="craft__num">03</span>
+          <h3>Anglage</h3>
+          <p>À la lime et au bois d'if, chaque arête est chanfreinée à 45°. L'anglage poli miroir se mérite, angle après angle.</p>
+        </div>
+
+        <div class="craft__cell reveal">
+          <svg class="craft__ico" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M18 10 L30 34 M46 10 L34 34"/>
+            <path d="M30 34 L32 52 L34 34"/>
+            <circle cx="32" cy="52" r="3"/>
+            <circle cx="44" cy="44" r="6"/><path d="M44 40 L44 48 M40 44 L48 44" stroke-width="1"/>
+          </svg>
+          <span class="craft__num">04</span>
+          <h3>Assemblage</h3>
+          <p>Sous binoculaire, l'horloger emboîte rouages, rubis et ressorts. Des centaines de composants trouvent leur place exacte.</p>
+        </div>
+
+        <div class="craft__cell reveal">
+          <svg class="craft__ico" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="32" cy="32" r="20"/>
+            <path d="M32 32 m-10 0 a10 10 0 1 0 10 -10" stroke-width="1.2"/>
+            <path d="M32 32 m-5 0 a5 5 0 1 1 5 5" stroke-width="1"/>
+            <circle cx="32" cy="32" r="2.5" fill="currentColor" stroke="none"/>
+            <path d="M32 12 L32 6 M52 32 L58 32"/>
+          </svg>
+          <span class="craft__num">05</span>
+          <h3>Réglage</h3>
+          <p>Le balancier est mis en marche, chronométré dans plusieurs positions. On cherche la seconde juste, puis la constance.</p>
+        </div>
+
+        <div class="craft__cell reveal">
+          <svg class="craft__ico" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="28" cy="28" r="16"/><line x1="40" y1="40" x2="54" y2="54"/>
+            <path d="M22 28 L27 33 L36 22" stroke-width="1.8"/>
+          </svg>
+          <span class="craft__num">06</span>
+          <h3>Contrôle qualité</h3>
+          <p>Six cents points de contrôle jalonnent le parcours. Aucune montre ne quitte l'atelier sans avoir été éprouvée.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ MANUFACTURE ============================ -->
+  <section class="section" id="manufacture" aria-labelledby="manu-title">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="eyebrow">Chapitre III · La Manufacture</p>
+        <h2 class="h2" id="manu-title">Sous la lumière du Jura</h2>
+      </div>
+
+      <div class="manu">
+        <div class="manu__scene reveal" aria-hidden="true">
+          <!-- Evocative workshop scene : fenêtre, lumière, établi, loupe -->
+          <svg viewBox="0 0 640 460" role="img" aria-label="Scène d'atelier : lumière de fenêtre, établi d'horloger et loupe.">
+            <defs>
+              <linearGradient id="lightbeam" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(232,211,160,.28)"/>
+                <stop offset="100%" stop-color="rgba(232,211,160,0)"/>
+              </linearGradient>
+              <linearGradient id="bench" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#231a10"/><stop offset="100%" stop-color="#120d08"/>
+              </linearGradient>
+            </defs>
+            <rect width="640" height="460" fill="#0a0806"/>
+            <!-- window -->
+            <g stroke="var(--gold-deep)" stroke-width="1.4" fill="none">
+              <rect x="60" y="40" width="200" height="180" rx="2"/>
+              <line x1="160" y1="40" x2="160" y2="220"/><line x1="60" y1="130" x2="260" y2="130"/>
+            </g>
+            <g fill="rgba(201,168,106,.06)"><rect x="62" y="42" width="96" height="86"/><rect x="162" y="42" width="96" height="86"/><rect x="62" y="132" width="96" height="86"/><rect x="162" y="132" width="96" height="86"/></g>
+            <!-- light beam -->
+            <path d="M70 60 L250 210 L470 460 L120 460 Z" fill="url(#lightbeam)"/>
+            <!-- distant peaks through window -->
+            <path d="M62 128 L100 96 L128 122 L160 90 L200 128 Z" fill="none" stroke="var(--gold-deep)" stroke-width=".8" opacity=".5"/>
+            <!-- bench -->
+            <rect x="0" y="330" width="640" height="130" fill="url(#bench)"/>
+            <line x1="0" y1="330" x2="640" y2="330" stroke="var(--gold)" stroke-width="1.2" opacity=".7"/>
+            <!-- bench pin / cheville -->
+            <path d="M430 330 L430 300 L470 300 L470 330" fill="none" stroke="var(--gold)" stroke-width="1.6"/>
+            <path d="M448 300 L440 288 L456 288 Z" fill="none" stroke="var(--gold)" stroke-width="1.4"/>
+            <!-- movement holder with tiny movement -->
+            <circle cx="330" cy="300" r="30" fill="#0d0a06" stroke="var(--gold)" stroke-width="1.6"/>
+            <circle cx="330" cy="300" r="18" fill="none" stroke="var(--gold-deep)" stroke-width="1" stroke-dasharray="2 4"/>
+            <circle cx="330" cy="300" r="3" fill="var(--gold)"/>
+            <line x1="300" y1="330" x2="360" y2="330" stroke="var(--gold-deep)" stroke-width="6" opacity=".5"/>
+            <!-- loupe on stand -->
+            <g stroke="var(--gold)" stroke-width="1.6" fill="none">
+              <ellipse cx="180" cy="270" rx="34" ry="24"/>
+              <ellipse cx="180" cy="270" rx="26" ry="17" stroke-width=".8" stroke="var(--gold-deep)"/>
+              <path d="M180 294 L180 330"/>
+            </g>
+            <circle cx="172" cy="264" r="7" fill="rgba(232,211,160,.16)"/>
+            <!-- tweezers + screwdriver on bench -->
+            <path d="M508 322 L560 336 M508 322 L560 344" stroke="var(--gold)" stroke-width="1.6" fill="none"/>
+            <g stroke="var(--gold-deep)" stroke-width="3"><line x1="80" y1="352" x2="150" y2="352"/></g>
+            <rect x="150" y="349" width="12" height="6" fill="var(--gold)"/>
+          </svg>
+        </div>
+
+        <div class="manu__text reveal">
+          <p class="pull">Depuis <em>1887</em>, nos ateliers occupent le même bâtiment de La Chaux-de-Fonds, orientés plein nord pour cette lumière égale que recherchent les horlogers.</p>
+          <p class="prose">Ici, rien ne se hâte. Les établis se transmettent, les gestes aussi. Chaque artisan maîtrise sa spécialité et connaît pourtant l'ensemble du calibre — car une montre juste est d'abord une montre comprise. Nous produisons <strong>moins de 500 pièces par an</strong>, non par calcul, mais par exigence.</p>
+          <ul class="manu__list">
+            <li>Ateliers intégrés, du décolletage au réglage final.</li>
+            <li>Décoration entièrement réalisée à la main : perlage, côtes, anglage.</li>
+            <li>Chaque montre est signée par l'horloger qui l'a assemblée.</li>
+            <li>Un service d'entretien à vie, pour que le temps ne s'arrête jamais.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ JOURNAL ============================ -->
+  <section class="section" id="journal" aria-labelledby="journal-title">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="eyebrow">Chapitre IV · Le Journal</p>
+        <h2 class="h2" id="journal-title">Nouvelles de l'atelier</h2>
+      </div>
+
+      <div class="journal">
+
+        <article class="post reveal">
+          <div class="post__thumb" aria-hidden="true">
+            <svg viewBox="0 0 320 180" role="img" aria-label="Vignette : motif d'éclipse.">
+              <rect width="320" height="180" fill="#0b0806"/>
+              <circle cx="160" cy="90" r="52" fill="none" stroke="var(--gold)" stroke-width="1.4"/>
+              <circle cx="184" cy="80" r="46" fill="#0b0806"/>
+              <circle cx="184" cy="80" r="46" fill="none" stroke="var(--gold-deep)" stroke-width=".8"/>
+              <circle cx="160" cy="90" r="70" fill="none" stroke="var(--gold-deep)" stroke-width=".5" stroke-dasharray="2 8" opacity=".6"/>
+            </svg>
+          </div>
+          <div class="post__body">
+            <p class="post__meta"><span>Manufacture</span> · 4 juin 2026</p>
+            <h3>La nouvelle échappement « Éclipse »</h3>
+            <p>Après quatre années de recherche, notre atelier dévoile un échappement à haute fréquence, gage d'une régularité inédite dans la maison.</p>
+            <span class="post__link">Lire la suite</span>
+          </div>
+        </article>
+
+        <article class="post reveal">
+          <div class="post__thumb" aria-hidden="true">
+            <svg viewBox="0 0 320 180" role="img" aria-label="Vignette : spiral de balancier.">
+              <rect width="320" height="180" fill="#0b0806"/>
+              <path d="M160 90 m0 0 a6 6 0 1 1 6 -6 a14 14 0 1 1 -14 14 a22 22 0 1 1 22 -22 a30 30 0 1 1 -30 30 a38 38 0 1 1 38 -38" fill="none" stroke="var(--gold)" stroke-width="1.2"/>
+              <circle cx="160" cy="90" r="3" fill="var(--gold-hi)"/>
+            </svg>
+          </div>
+          <div class="post__body">
+            <p class="post__meta"><span>Métiers d'art</span> · 12 mai 2026</p>
+            <h3>Rencontre avec nos angleurs</h3>
+            <p>Trois heures de lime pour un seul pont. Portrait de celles et ceux qui poursuivent l'arête parfaite, à l'œil et à la main.</p>
+            <span class="post__link">Lire la suite</span>
+          </div>
+        </article>
+
+        <article class="post reveal">
+          <div class="post__thumb" aria-hidden="true">
+            <svg viewBox="0 0 320 180" role="img" aria-label="Vignette : roue dentée.">
+              <rect width="320" height="180" fill="#0b0806"/>
+              <g transform="translate(160,90)">
+                <circle r="44" fill="none" stroke="var(--gold)" stroke-width="1.4"/>
+                <circle r="28" fill="none" stroke="var(--gold-deep)" stroke-width=".8"/>
+                <g stroke="var(--gold)" stroke-width="1"><line x1="-44" y1="0" x2="44" y2="0"/><line x1="0" y1="-44" x2="0" y2="44"/><line x1="-31" y1="-31" x2="31" y2="31"/><line x1="31" y1="-31" x2="-31" y2="31"/></g>
+                <g id="jt"></g>
+              </g>
+            </svg>
+          </div>
+          <div class="post__body">
+            <p class="post__meta"><span>Agenda</span> · 28 avril 2026</p>
+            <h3>Portes ouvertes, automne 2026</h3>
+            <p>Nous ouvrirons exceptionnellement les portes de la manufacture. Visites guidées des ateliers, sur inscription et en comité restreint.</p>
+            <span class="post__link">Lire la suite</span>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ CONTACT ============================ -->
+  <section class="section" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="eyebrow">Chapitre V · Contact</p>
+        <h2 class="h2" id="contact-title">Prendre rendez-vous</h2>
+        <p class="lede">L'acquisition d'une montre Éclipse commence par une conversation. Écrivez-nous&nbsp;: un conseiller vous répondra sous deux jours ouvrés.</p>
+      </div>
+
+      <div class="contact">
+        <aside class="contact__aside reveal">
+          <dl class="coord">
+            <dt>Manufacture</dt>
+            <dd>Rue des Cadraniers 12<br>2300 La Chaux-de-Fonds<br>Suisse</dd>
+          </dl>
+          <dl class="coord">
+            <dt>Téléphone</dt>
+            <dd><a href="tel:+41320000000">+41 32 000 00 00</a></dd>
+          </dl>
+          <dl class="coord">
+            <dt>Courriel</dt>
+            <dd><a href="mailto:atelier@eclipse-horlogerie.example">atelier@eclipse-horlogerie.example</a></dd>
+          </dl>
+          <dl class="coord">
+            <dt>Salon d'accueil</dt>
+            <dd>Du mardi au samedi<br>10 h – 18 h, sur rendez-vous</dd>
+          </dl>
+          <hr class="hair">
+          <p class="prose" style="font-size:.9rem">Adresse et coordonnées fictives, à titre de démonstration.</p>
+        </aside>
+
+        <form class="form reveal" id="rdv-form" novalidate>
+          <div class="form__row">
+            <div class="field">
+              <label for="f-prenom">Prénom</label>
+              <input type="text" id="f-prenom" name="prenom" autocomplete="given-name" placeholder="Prénom">
+            </div>
+            <div class="field">
+              <label for="f-nom">Nom</label>
+              <input type="text" id="f-nom" name="nom" autocomplete="family-name" placeholder="Nom">
+            </div>
+          </div>
+          <div class="form__row">
+            <div class="field">
+              <label for="f-mail">Courriel</label>
+              <input type="email" id="f-mail" name="courriel" autocomplete="email" placeholder="vous@exemple.ch">
+            </div>
+            <div class="field">
+              <label for="f-tel">Téléphone</label>
+              <input type="tel" id="f-tel" name="telephone" autocomplete="tel" placeholder="+41 …">
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-objet">Objet de la demande</label>
+            <select id="f-objet" name="objet">
+              <option value="">Choisir…</option>
+              <option>Rendez-vous au salon</option>
+              <option>Découverte de la collection</option>
+              <option>Commande sur demande</option>
+              <option>Entretien / service après-vente</option>
+              <option>Presse &amp; partenariats</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-msg">Votre message</label>
+            <textarea id="f-msg" name="message" placeholder="Dites-nous ce qui vous amène…"></textarea>
+          </div>
+          <label class="consent" for="f-consent">
+            <input type="checkbox" id="f-consent" name="consent">
+            <span>J'accepte que mes informations soient utilisées pour traiter ma demande. Formulaire de démonstration&nbsp;: aucune donnée n'est réellement transmise.</span>
+          </label>
+          <button type="submit" class="btn btn--gold" style="margin-top:1.2rem"><span class="btn__dot" aria-hidden="true"></span>Envoyer la demande</button>
+          <p class="form__note">Ce formulaire est présenté à titre d'illustration et n'envoie aucune information.</p>
+          <p class="form__ok" id="form-ok" role="status" hidden>Merci&nbsp;! Ceci est une démonstration&nbsp;: votre demande n'a pas été transmise.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ MENTIONS LÉGALES ============================ -->
+  <section class="section legal" id="mentions" aria-labelledby="legal-title">
+    <div class="wrap">
+      <div class="sec-head reveal" style="margin-bottom:2rem">
+        <p class="eyebrow">Chapitre VI · Informations</p>
+        <h2 class="h2" id="legal-title">Mentions légales</h2>
+      </div>
+
+      <div class="disclaimer reveal">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="13"/><circle cx="12" cy="16.5" r="1" fill="currentColor" stroke="none"/>
+        </svg>
+        <p style="margin:0"><strong>Site de démonstration fictif réalisé par Wahl BI Consulting — ne correspond à aucune entreprise réelle.</strong> Les noms, coordonnées, chiffres, produits et témoignages présentés sont purement illustratifs.</p>
+      </div>
+
+      <div class="legal__grid">
+        <div class="reveal">
+          <h3>Éditeur du site</h3>
+          <dl>
+            <dt>Raison sociale</dt><dd>Atelier Éclipse Manufacture SA (entité fictive)</dd>
+            <dt>Siège</dt><dd>Rue des Cadraniers 12, 2300 La Chaux-de-Fonds, Suisse</dd>
+            <dt>Numéro IDE</dt><dd>CHE-000.000.000 (fictif)</dd>
+            <dt>Capital-actions</dt><dd>CHF 100'000 (fictif)</dd>
+            <dt>Contact</dt><dd>atelier@eclipse-horlogerie.example</dd>
+          </dl>
+        </div>
+        <div class="reveal">
+          <h3>Hébergement &amp; propriété</h3>
+          <dl>
+            <dt>Hébergeur</dt><dd>Hébergeur générique (fournisseur d'infrastructure, à titre d'exemple)</dd>
+            <dt>Conception</dt><dd>Démonstration réalisée par Wahl BI Consulting</dd>
+            <dt>Contenus &amp; visuels</dt><dd>Illustrations dessinées en SVG/CSS — aucune photographie. Contenus fictifs, réutilisation soumise à autorisation.</dd>
+            <dt>Données personnelles</dt><dd>Aucune donnée n'est collectée ni traitée par ce site de démonstration.</dd>
+          </dl>
+          <p style="margin-top:1rem">Ce modèle illustre le type de site que Wahl BI Consulting conçoit pour une manufacture horlogère. Toute ressemblance avec une marque existante serait fortuite.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================ FOOTER ============================ -->
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <div class="footer__brand">
+      <svg width="26" height="26" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="15" fill="none" stroke="var(--gold)" stroke-width="1.4"/>
+        <circle cx="24.5" cy="18" r="12.5" fill="#07050494"/>
+        <circle cx="24.5" cy="18" r="12.5" fill="none" stroke="var(--gold-deep)" stroke-width=".7" opacity=".7"/>
+      </svg>
+      <span>Atelier Éclipse</span>
+    </div>
+    <p class="footer__credit">
+      Démonstration réalisée par <a href="https://wahl-bi-consulting.ch" target="_blank" rel="noopener noreferrer">Wahl BI Consulting</a>.
+      Manufacture, coordonnées et produits fictifs — ce site ne correspond à aucune entreprise réelle.
+    </p>
+    <nav class="footer__legal-links" aria-label="Liens utiles">
+      <a href="#collection">Collection</a>
+      <a href="#manufacture">Manufacture</a>
+      <a href="#contact">Contact</a>
+      <a href="#mentions">Mentions légales</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    "use strict";
+    var SVGNS = "http://www.w3.org/2000/svg";
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* ---- Generate gear teeth as fine radial engravings ---- */
+    function buildGear(g){
+      var cx = +g.getAttribute("data-cx"),
+          cy = +g.getAttribute("data-cy"),
+          r  = +g.getAttribute("data-r"),
+          n  = +g.getAttribute("data-teeth"),
+          tl = +(g.getAttribute("data-tooth") || 6);
+      var frag = document.createDocumentFragment();
+      for (var i=0; i<n; i++){
+        var a = (i/n) * Math.PI * 2;
+        var ca = Math.cos(a), sa = Math.sin(a);
+        var ln = document.createElementNS(SVGNS, "line");
+        ln.setAttribute("x1", (cx + ca*r).toFixed(2));
+        ln.setAttribute("y1", (cy + sa*r).toFixed(2));
+        ln.setAttribute("x2", (cx + ca*(r+tl)).toFixed(2));
+        ln.setAttribute("y2", (cy + sa*(r+tl)).toFixed(2));
+        ln.setAttribute("stroke", "#c9a86a");
+        ln.setAttribute("stroke-width", "1.4");
+        ln.setAttribute("stroke-linecap", "round");
+        ln.setAttribute("opacity", "0.92");
+        frag.appendChild(ln);
+      }
+      g.insertBefore(frag, g.firstChild);
+    }
+    document.querySelectorAll("[data-gear]").forEach(buildGear);
+
+    /* small decorative gear teeth in the journal thumbnail */
+    var jt = document.getElementById("jt");
+    if (jt){
+      for (var i=0;i<28;i++){
+        var a=(i/28)*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a);
+        var ln=document.createElementNS(SVGNS,"line");
+        ln.setAttribute("x1",(ca*44).toFixed(2)); ln.setAttribute("y1",(sa*44).toFixed(2));
+        ln.setAttribute("x2",(ca*51).toFixed(2)); ln.setAttribute("y2",(sa*51).toFixed(2));
+        ln.setAttribute("stroke","#c9a86a"); ln.setAttribute("stroke-width","1.2"); ln.setAttribute("stroke-linecap","round");
+        jt.appendChild(ln);
+      }
+    }
+
+    /* ---- Ruby jewels : chaton doré + rubis ---- */
+    document.querySelectorAll(".jewel").forEach(function(j){
+      var ring = document.createElementNS(SVGNS,"circle");
+      ring.setAttribute("r","8"); ring.setAttribute("fill","none");
+      ring.setAttribute("stroke","#c9a86a"); ring.setAttribute("stroke-width","1.4");
+      var gem = document.createElementNS(SVGNS,"circle");
+      gem.setAttribute("r","5"); gem.setAttribute("fill","url(#ruby)");
+      j.appendChild(ring); j.appendChild(gem);
+    });
+
+    /* ---- Hairspring (spiral of Archimedes) ---- */
+    var hs = document.querySelector(".hairspring");
+    if (hs){
+      var cx=452, cy=392, d="", turns=4.2, steps=180, rmax=44;
+      for (var s=0; s<=steps; s++){
+        var t = s/steps;
+        var ang = t*turns*Math.PI*2;
+        var rad = 6 + t*rmax;
+        var x = cx + Math.cos(ang)*rad;
+        var y = cy + Math.sin(ang)*rad;
+        d += (s===0?"M":"L") + x.toFixed(2) + " " + y.toFixed(2) + " ";
+      }
+      hs.setAttribute("d", d);
+    }
+
+    /* ---- Scroll reveal (progressive, no dependency) ---- */
+    var revs = document.querySelectorAll(".reveal");
+    if (reduce || !("IntersectionObserver" in window)){
+      revs.forEach(function(el){ el.classList.add("in"); });
+    } else {
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+      revs.forEach(function(el){ io.observe(el); });
+      // Révèle immédiatement ce qui est déjà à l'écran au chargement (le hero) :
+      // l'IntersectionObserver ne déclenche pas toujours sa passe initiale.
+      requestAnimationFrame(function(){
+        revs.forEach(function(el){
+          var r = el.getBoundingClientRect();
+          if (r.top < window.innerHeight * 0.92 && r.bottom > 0){ el.classList.add("in"); io.unobserve(el); }
+        });
+      });
+    }
+
+    /* ---- Demo form : no real submission ---- */
+    var form = document.getElementById("rdv-form");
+    if (form){
+      form.addEventListener("submit", function(ev){
+        ev.preventDefault();
+        var ok = document.getElementById("form-ok");
+        if (ok){ ok.hidden = false; ok.focus && ok.focus(); }
+      });
+    }
+  })();
+</script>
+</body>
+</html>
