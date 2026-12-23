@@ -3,10 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Atelier Éclipse — manufacture horlogère suisse à La Chaux-de-Fonds. Démonstration réalisée par Wahl BI Consulting.">
-<link rel="icon" href="data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'><text%20y='.9em'%20font-size='90'>🕰️</text></svg>">
+<meta name="description" content="Atelier Éclipse, manufacture horlogère fictive à La Chaux-de-Fonds : site de démonstration réalisé par Wahl BI Consulting.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2040%2040'%3E%3Crect%20width='40'%20height='40'%20rx='6'%20fill='%230a0806'/%3E%3Ccircle%20cx='20'%20cy='20'%20r='14'%20fill='none'%20stroke='%23c9a86a'%20stroke-width='2.4'/%3E%3Ccircle%20cx='24.5'%20cy='18'%20r='11.5'%20fill='%230a0806'/%3E%3C/svg%3E">
 <title>Atelier Éclipse — Manufacture horlogère, La Chaux-de-Fonds</title>
 <link rel="canonical" href="https://horlogerie.wahl-bi-consulting.ch/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_CH">
+<meta property="og:site_name" content="Atelier Éclipse (démonstration)">
+<meta property="og:title" content="Atelier Éclipse — Manufacture horlogère, La Chaux-de-Fonds">
+<meta property="og:description" content="Atelier Éclipse, manufacture horlogère fictive à La Chaux-de-Fonds : site de démonstration réalisé par Wahl BI Consulting.">
+<meta property="og:url" content="https://horlogerie.wahl-bi-consulting.ch/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Atelier Éclipse — Manufacture horlogère, La Chaux-de-Fonds">
+<meta name="twitter:description" content="Atelier Éclipse, manufacture horlogère fictive à La Chaux-de-Fonds : site de démonstration réalisé par Wahl BI Consulting.">
+<script>document.documentElement.className += " js";</script>
 <style>
   /* ============================================================
      ATELIER ÉCLIPSE — site de démonstration fictif
@@ -31,7 +41,7 @@
     --gold-deep:  #8a6d3c;
     --bone:       #ece3d0;
     --muted:      #a99c86;
-    --muted-2:    #7d7261;
+    --muted-2:    #8c816d;
     --ruby:       #8c3a45;
 
     --serif: ui-serif, Georgia, "Times New Roman", "Iowan Old Style", Cambria, serif;
@@ -109,12 +119,7 @@
   .display{
     font-size: clamp(3.1rem, 11.5vw, 7.4rem);
     line-height:.94; margin:0; font-weight:400; letter-spacing:.01em;
-    background: linear-gradient(176deg, var(--gold-hi) 0%, var(--gold) 42%, var(--gold-deep) 100%);
-    -webkit-background-clip:text; background-clip:text; color: var(--gold);
-    -webkit-text-fill-color: transparent;
-  }
-  @supports not ((-webkit-background-clip:text) or (background-clip:text)){
-    .display{ color: var(--gold); -webkit-text-fill-color: currentColor; }
+    color: var(--gold);
   }
 
   .h2{ font-size: clamp(2rem, 5vw, 3.25rem); line-height:1.04; margin:.2rem 0 0; color:var(--bone); }
@@ -222,9 +227,9 @@
     display:flex; flex-direction:column;
     border:1px solid var(--line-soft); border-radius:5px;
     background: linear-gradient(180deg, var(--panel), var(--ink-2));
-    overflow:hidden; transition: transform .4s cubic-bezier(.2,.7,.2,1), border-color .4s ease, box-shadow .4s ease;
+    overflow:hidden; transition: border-color .4s ease, box-shadow .4s ease;
   }
-  .watch:hover{ transform: translateY(-6px); border-color:var(--line-strong); box-shadow:0 40px 70px -50px rgba(0,0,0,.9), inset 0 1px 0 rgba(232,211,160,.08); }
+  .watch:hover{ border-color:var(--line-strong); box-shadow:0 40px 70px -50px rgba(0,0,0,.9), inset 0 1px 0 rgba(232,211,160,.08); }
   .watch__art{
     position:relative; aspect-ratio: 4/4.4; display:grid; place-items:center;
     background:
@@ -279,8 +284,8 @@
      JOURNAL
      ======================================================= */
   .journal{ display:grid; grid-template-columns:repeat(3,1fr); gap: clamp(1.2rem,2.4vw,2rem); }
-  .post{ display:flex; flex-direction:column; border:1px solid var(--line-soft); border-radius:5px; overflow:hidden; background:linear-gradient(180deg,var(--panel),var(--ink-2)); transition: border-color .35s ease, transform .35s ease; }
-  .post:hover{ border-color:var(--line-strong); transform:translateY(-4px); }
+  .post{ display:flex; flex-direction:column; border:1px solid var(--line-soft); border-radius:5px; overflow:hidden; background:linear-gradient(180deg,var(--panel),var(--ink-2)); transition: border-color .35s ease; }
+  .post:hover{ border-color:var(--line-strong); }
   .post__thumb{ aspect-ratio: 16/9; border-bottom:1px solid var(--line-soft); background:radial-gradient(90% 90% at 50% 30%, rgba(201,168,106,.08), transparent 60%), #0b0806; display:grid; place-items:center; }
   .post__thumb svg{ width:100%; height:100%; }
   .post__body{ padding:1.4rem; display:flex; flex-direction:column; gap:.7rem; }
@@ -315,7 +320,7 @@
     background:#0c0906; border:1px solid var(--line); border-radius:var(--radius);
     padding:.8rem .9rem; width:100%; transition:border-color .2s ease, box-shadow .2s ease;
   }
-  .field input::placeholder, .field textarea::placeholder{ color:#6c6252; }
+  .field input::placeholder, .field textarea::placeholder{ color:#8a7f6c; }
   .field input:focus, .field select:focus, .field textarea:focus{
     border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,168,106,.14); outline:none;
   }
@@ -371,14 +376,14 @@
   .corona{ transform-box:fill-box; transform-origin:center; animation: breathe 7s ease-in-out infinite; }
   @keyframes breathe{ 0%,100%{ opacity:.5;} 50%{ opacity:.9;} }
 
-  .reveal{ opacity:0; transform: translateY(18px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
-  .reveal.in{ opacity:1; transform:none; }
+  .js .reveal{ opacity:0; transform: translateY(18px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+  .js .reveal.in{ opacity:1; transform:none; }
 
   html{ scroll-behavior:smooth; }
   @media (prefers-reduced-motion: reduce){
     html{ scroll-behavior:auto; }
     .spin, .balance, .corona{ animation:none !important; }
-    .reveal{ opacity:1 !important; transform:none !important; transition:none; }
+    .js .reveal{ opacity:1 !important; transform:none !important; transition:none; }
     *{ scroll-behavior:auto !important; }
   }
 
@@ -386,6 +391,9 @@
      RESPONSIVE
      ======================================================= */
   @media (max-width: 980px){
+    .nav__inner{ flex-wrap:wrap; row-gap:0; }
+    .navlinks{ order:3; width:100%; flex-wrap:wrap; gap:0 1.4rem; padding-bottom:.5rem; }
+    .navlinks a{ white-space:nowrap; }
     .hero__grid{ grid-template-columns:1fr; }
     .hero__stack{ order:-1; }
     .collection{ grid-template-columns:1fr 1fr; }
@@ -396,7 +404,6 @@
     .legal__grid{ grid-template-columns:1fr; }
   }
   @media (max-width: 760px){
-    .navlinks{ display:none; }
     .stats{ grid-template-columns:1fr 1fr; }
     .stat:nth-child(3){ border-left:0; }
     .stat:nth-child(1), .stat:nth-child(2){ border-bottom:1px solid var(--line-soft); }
@@ -406,6 +413,8 @@
     .craft{ grid-template-columns:1fr; }
     .form__row{ grid-template-columns:1fr; }
     .display{ font-size: clamp(2.7rem,17vw,4rem); }
+    .nav .btn{ display:none; }
+    .brand__word{ font-size:1.1rem; letter-spacing:.24em; }
   }
 </style>
 </head>
@@ -457,7 +466,7 @@
           <span class="movement-frame__label">Mouvement · Atelier Éclipse</span>
           <svg class="movement" viewBox="0 0 640 560" role="img" aria-labelledby="mv-title mv-desc">
             <title id="mv-title">Mouvement mécanique de la manufacture Atelier Éclipse</title>
-            <desc id="mv-desc">Illustration au trait, gravée à l'or : platine, ponts, rubis, rouages du train de finissage et balancier à spiral.</desc>
+            <desc id="mv-desc">Illustration au trait, gravée à l'or : platine, ponts, rubis, rouages du train de finissage et balancier à spiral.</desc>
 
             <defs>
               <radialGradient id="plate" cx="46%" cy="34%" r="72%">
@@ -620,7 +629,7 @@
       <div class="sec-head reveal">
         <p class="eyebrow">Chapitre I · La Collection</p>
         <h2 class="h2" id="collection-title">Trois écritures d'un même temps</h2>
-        <p class="lede">Chaque référence répond à une conviction : la mesure du temps mérite un langage. Trois montres, trois grammaires, une seule main.</p>
+        <p class="lede">Chaque référence répond à une conviction : la mesure du temps mérite un langage. Trois montres, chacune avec sa propre grammaire.</p>
       </div>
 
       <div class="collection">
@@ -729,7 +738,7 @@
           <div class="watch__body">
             <p class="watch__ref">Réf. É-02 · Or gris 41 mm</p>
             <h3 class="watch__name">Céleste Tourbillon</h3>
-            <p class="watch__desc">Architecture ouverte, cage de tourbillon en titane poli à la main. Le mécanisme s'expose sans pudeur ; le temps s'affranchit un instant de la gravité, et se donne à voir.</p>
+            <p class="watch__desc">Architecture ouverte, cage de tourbillon en titane poli à la main. Le mécanisme s'expose sans pudeur ; le temps s'affranchit un instant de la gravité, et se donne à voir.</p>
             <div class="watch__foot">
               <span class="ondemand">Sur demande</span>
               <span class="watch__more">Fiche technique</span>
@@ -898,7 +907,7 @@
       <div class="manu">
         <div class="manu__scene reveal" aria-hidden="true">
           <!-- Evocative workshop scene : fenêtre, lumière, établi, loupe -->
-          <svg viewBox="0 0 640 460" role="img" aria-label="Scène d'atelier : lumière de fenêtre, établi d'horloger et loupe.">
+          <svg viewBox="0 0 640 460">
             <defs>
               <linearGradient id="lightbeam" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="rgba(232,211,160,.28)"/>
@@ -946,10 +955,10 @@
 
         <div class="manu__text reveal">
           <p class="pull">Depuis <em>1887</em>, nos ateliers occupent le même bâtiment de La Chaux-de-Fonds, orientés plein nord pour cette lumière égale que recherchent les horlogers.</p>
-          <p class="prose">Ici, rien ne se hâte. Les établis se transmettent, les gestes aussi. Chaque artisan maîtrise sa spécialité et connaît pourtant l'ensemble du calibre — car une montre juste est d'abord une montre comprise. Nous produisons <strong>moins de 500 pièces par an</strong>, non par calcul, mais par exigence.</p>
+          <p class="prose">Ici, rien ne se hâte. Les établis se transmettent, les gestes aussi. Chaque artisan maîtrise sa spécialité et connaît pourtant l'ensemble du calibre : une montre juste est d'abord une montre comprise. Nous produisons moins de 500 pièces par an.</p>
           <ul class="manu__list">
             <li>Ateliers intégrés, du décolletage au réglage final.</li>
-            <li>Décoration entièrement réalisée à la main : perlage, côtes, anglage.</li>
+            <li>Décoration entièrement réalisée à la main : perlage, côtes, anglage.</li>
             <li>Chaque montre est signée par l'horloger qui l'a assemblée.</li>
             <li>Un service d'entretien à vie, pour que le temps ne s'arrête jamais.</li>
           </ul>
@@ -970,7 +979,7 @@
 
         <article class="post reveal">
           <div class="post__thumb" aria-hidden="true">
-            <svg viewBox="0 0 320 180" role="img" aria-label="Vignette : motif d'éclipse.">
+            <svg viewBox="0 0 320 180">
               <rect width="320" height="180" fill="#0b0806"/>
               <circle cx="160" cy="90" r="52" fill="none" stroke="var(--gold)" stroke-width="1.4"/>
               <circle cx="184" cy="80" r="46" fill="#0b0806"/>
@@ -980,7 +989,7 @@
           </div>
           <div class="post__body">
             <p class="post__meta"><span>Manufacture</span> · 4 juin 2026</p>
-            <h3>La nouvelle échappement « Éclipse »</h3>
+            <h3>Le nouvel échappement « Éclipse »</h3>
             <p>Après quatre années de recherche, notre atelier dévoile un échappement à haute fréquence, gage d'une régularité inédite dans la maison.</p>
             <span class="post__link">Lire la suite</span>
           </div>
@@ -988,7 +997,7 @@
 
         <article class="post reveal">
           <div class="post__thumb" aria-hidden="true">
-            <svg viewBox="0 0 320 180" role="img" aria-label="Vignette : spiral de balancier.">
+            <svg viewBox="0 0 320 180">
               <rect width="320" height="180" fill="#0b0806"/>
               <path d="M160 90 m0 0 a6 6 0 1 1 6 -6 a14 14 0 1 1 -14 14 a22 22 0 1 1 22 -22 a30 30 0 1 1 -30 30 a38 38 0 1 1 38 -38" fill="none" stroke="var(--gold)" stroke-width="1.2"/>
               <circle cx="160" cy="90" r="3" fill="var(--gold-hi)"/>
@@ -1004,7 +1013,7 @@
 
         <article class="post reveal">
           <div class="post__thumb" aria-hidden="true">
-            <svg viewBox="0 0 320 180" role="img" aria-label="Vignette : roue dentée.">
+            <svg viewBox="0 0 320 180">
               <rect width="320" height="180" fill="#0b0806"/>
               <g transform="translate(160,90)">
                 <circle r="44" fill="none" stroke="var(--gold)" stroke-width="1.4"/>
@@ -1051,7 +1060,7 @@
           </dl>
           <dl class="coord">
             <dt>Salon d'accueil</dt>
-            <dd>Du mardi au samedi<br>10 h – 18 h, sur rendez-vous</dd>
+            <dd>Du mardi au samedi<br>10 h – 18 h, sur rendez-vous</dd>
           </dl>
           <hr class="hair">
           <p class="prose" style="font-size:.9rem">Adresse et coordonnées fictives, à titre de démonstration.</p>
@@ -1086,7 +1095,7 @@
               <option>Découverte de la collection</option>
               <option>Commande sur demande</option>
               <option>Entretien / service après-vente</option>
-              <option>Presse &amp; partenariats</option>
+              <option>Presse et partenariats</option>
             </select>
           </div>
           <div class="field">
@@ -1099,7 +1108,7 @@
           </label>
           <button type="submit" class="btn btn--gold" style="margin-top:1.2rem"><span class="btn__dot" aria-hidden="true"></span>Envoyer la demande</button>
           <p class="form__note">Ce formulaire est présenté à titre d'illustration et n'envoie aucune information.</p>
-          <p class="form__ok" id="form-ok" role="status" hidden>Merci&nbsp;! Ceci est une démonstration&nbsp;: votre demande n'a pas été transmise.</p>
+          <p class="form__ok" id="form-ok" role="status" tabindex="-1" hidden>Merci&nbsp;! Ceci est une démonstration&nbsp;: votre demande n'a pas été transmise.</p>
         </form>
       </div>
     </div>
@@ -1117,7 +1126,7 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
           <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="13"/><circle cx="12" cy="16.5" r="1" fill="currentColor" stroke="none"/>
         </svg>
-        <p style="margin:0"><strong>Site de démonstration fictif réalisé par Wahl BI Consulting — ne correspond à aucune entreprise réelle.</strong> Les noms, coordonnées, chiffres, produits et témoignages présentés sont purement illustratifs.</p>
+        <p style="margin:0"><strong>Site de démonstration fictif réalisé par Wahl BI Consulting. Il ne correspond à aucune entreprise réelle.</strong> Les noms, coordonnées, chiffres et produits présentés sont purement illustratifs.</p>
       </div>
 
       <div class="legal__grid">
@@ -1132,11 +1141,11 @@
           </dl>
         </div>
         <div class="reveal">
-          <h3>Hébergement &amp; propriété</h3>
+          <h3>Hébergement et propriété</h3>
           <dl>
             <dt>Hébergeur</dt><dd>Hébergeur générique (fournisseur d'infrastructure, à titre d'exemple)</dd>
             <dt>Conception</dt><dd>Démonstration réalisée par Wahl BI Consulting</dd>
-            <dt>Contenus &amp; visuels</dt><dd>Illustrations dessinées en SVG/CSS — aucune photographie. Contenus fictifs, réutilisation soumise à autorisation.</dd>
+            <dt>Contenus et visuels</dt><dd>Illustrations dessinées en SVG et CSS, sans photographie. Contenus fictifs, réutilisation soumise à autorisation.</dd>
             <dt>Données personnelles</dt><dd>Aucune donnée n'est collectée ni traitée par ce site de démonstration.</dd>
           </dl>
           <p style="margin-top:1rem">Ce modèle illustre le type de site que Wahl BI Consulting conçoit pour une manufacture horlogère. Toute ressemblance avec une marque existante serait fortuite.</p>
@@ -1160,7 +1169,7 @@
     </div>
     <p class="footer__credit">
       Démonstration réalisée par <a href="https://wahl-bi-consulting.ch" target="_blank" rel="noopener noreferrer">Wahl BI Consulting</a>.
-      Manufacture, coordonnées et produits fictifs — ce site ne correspond à aucune entreprise réelle.
+      Manufacture, coordonnées et produits fictifs : ce site ne correspond à aucune entreprise réelle.
     </p>
     <nav class="footer__legal-links" aria-label="Liens utiles">
       <a href="#collection">Collection</a>
