@@ -188,3 +188,5 @@ html:not(.volume) .g-anglage div { position: static; padding: 60px var(--m); max
 }
 @media (max-width: 480px) { .deux { grid-template-columns: 1fr; } .relu dl { grid-template-columns: 1fr; gap: 2px; } .relu dd { margin-bottom: 14px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+/* Écran étroit et bas : le relevé de l'heure passe sous le bouton sans le toucher */
+@media (min-width: 761px) and (max-width: 1090px) and (max-height: 760px) { .seuil-texte { top: 0; translate: none; padding-top: 34px; } .seuil-texte p { margin: 16px 0 20px; } .releve > p:first-child { display: none; } }
