@@ -193,10 +193,10 @@ if (A) {
   await Promise.all(["500 20px Cormorant", '500 20px "Inter Tight"'].map((f) => document.fonts.load(f, "XIIÉ12").catch(() => 0)));
   await accueil(); requestAnimationFrame(() => setTimeout(() => { monter(); gestes(); eclate(); reveiller(); }, 60));
   A.gl.canvas.addEventListener("webglcontextlost", repli);
-} else { repli(); $$(".pause").forEach((b) => { b.hidden = true; }); }
+} else repli();
 // Sans carte graphique, ou si elle décroche : le dessin SVG prend la place du volume
 function repli() {
-  volume = false; document.documentElement.classList.remove("volume"); const s = $(".seuil .trace").cloneNode(true);
+  volume = false; document.documentElement.classList.remove("volume"); $$(".pause").forEach((b) => { b.hidden = true; }); const s = $(".seuil .trace").cloneNode(true);
   for (const k of ["t-h", "t-m", "t-s"]) { const q = $("#" + k, s); q.removeAttribute("id"); q.classList.add(k); }
   $(".scene").append(s); $("#montre").hidden = true; $$("[data-cote]").forEach((b) => { b.hidden = true; }); outil.cote = 0; monter(); releve();
 }

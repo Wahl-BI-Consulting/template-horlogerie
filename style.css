@@ -131,7 +131,7 @@ input[type="checkbox"]:checked { border-color: var(--metal); background: var(--m
 .volume .pieces button[aria-pressed="true"] + p { display: block; }
 /* Tant qu'aucune pièce n'est choisie */
 .volume .pieces:not(:has([aria-pressed="true"]))::after { content: "Treize pièces, dans l’ordre du montage."; position: absolute; left: 0; bottom: 1.6em; font: 300 1.55rem/1.25 Cormorant, Georgia, serif; }
-html:not(.volume) .eclate, html:not(.volume) .ecart, html:not(.volume) .gestes canvas { display: none; }
+html:not(.volume) .seuil canvas, html:not(.volume) .eclate, html:not(.volume) .ecart, html:not(.volume) .gestes canvas { display: none; }
 html:not(.volume) .g-anglage div { position: static; padding: 60px var(--m); max-width: none; }
 
 /* Journal : trois articles qui s'ouvrent sur place */
