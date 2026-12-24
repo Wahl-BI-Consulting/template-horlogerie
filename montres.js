@@ -7,14 +7,17 @@ export const poli = (c, r = 0.06) => ({ c, r, m: 1 }), brosse = (c, p, k = 0, r 
 const BLEU = [0.045, 0.1, 0.42], LAITON = [0.83, 0.66, 0.42], NICKEL = [0.66, 0.655, 0.64], ACIER = [0.7, 0.71, 0.73], TITANE = [0.6, 0.6, 0.62], RUBIS = { c: [0.32, 0.01, 0.035], r: 0.05, m: 0, p: 12 };
 export const AIGUILLES = { bleuies: poli(BLEU, 0.12), polies: poli(ACIER, 0.08), rose: poli(METAUX.rose, 0.08) };
 export const CADRANS = {
-  email: { c: [0.8, 0.8, 0.775], r: 0.07, m: 0, p: 6, encre: "#14161d" }, argent: { c: [0.7, 0.71, 0.73], r: 0.2, m: 1, p: 2, k: 1, encre: "#10131b" },
-  nuit: { c: [0.035, 0.062, 0.155], r: 0.16, m: 1, p: 2, k: 1, encre: "#e6e9f0" }, aventurine: { c: [0.006, 0.011, 0.03], r: 0.05, m: 0, p: 7, encre: "#e6e9f0" },
+  email: { c: [0.97, 0.96, 0.93], r: 0.06, m: 0, p: 6, encre: "#14161d" }, argent: { c: [0.7, 0.71, 0.73], r: 0.2, m: 1, p: 2, k: 1, encre: "#10131b" },
+  nuit: { c: [0.022, 0.041, 0.112], r: 0.16, m: 1, p: 2, k: 1, encre: "#e6e9f0" }, aventurine: { c: [0.006, 0.011, 0.03], r: 0.05, m: 0, p: 7, encre: "#e6e9f0" },
 };
 export const MODELES = {
-  heritage: { nom: "Héritage 1896", R: 19.5, Rd: 17, seconde: 7.2, alternances: 21600 },
-  celeste: { nom: "Céleste Tourbillon", R: 20.5, Rd: 18, seconde: 8.8, alternances: 21600 },
-  meridien: { nom: "Méridien Chronographe", R: 21, Rd: 18.4, seconde: 7.2, tourne: Math.PI / 2, alternances: 36000 },
+  heritage: { nom: "Héritage 1896", R: 19.5, Rd: 17, ep: 0, seconde: 7.2, alternances: 21600 },
+  celeste: { nom: "Céleste Tourbillon", R: 20.5, Rd: 18, ep: 1.5, seconde: 8.8, alternances: 21600 },
+  meridien: { nom: "Méridien Chronographe", R: 21, Rd: 18.4, ep: 2.8, seconde: 7.2, tourne: Math.PI / 2, alternances: 36000 },
 };
+// Cotes tirées des volumes ci-dessous : R rayon du boîtier, ep supplément d'épaisseur, 20 mm entre les cornes
+const CORNE = 3.75, ENTRE = 10, VERRE = 3.1, FOND = 5.4;
+export const cotes = (modele) => { const { R, ep } = MODELES[modele]; return { diametre: 2 * R, epaisseur: VERRE + FOND + ep, cornes: 2 * (R + CORNE), entre: 2 * ENTRE }; };
 
 /* ---------- Cadran imprimé : peint dans une toile, puis posé sur les plaques ---------- */
 const romains = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
@@ -60,14 +63,16 @@ export function graver(texte, R, toile = document.createElement("canvas")) {
 }
 
 /* ---------- Boîtier, cornes, couronne, bracelet ---------- */
-const boite = (R, Rd) => g("boite" + R, () => {
-  const L = Rd + 0.5, l = R - 0.15 - L, lun = Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * 1.5708; return [L + l * Math.sin(a), 0.72 + 1.13 * Math.cos(a)]; });
-  const y0 = Math.sqrt((R - 0.9) ** 2 - 11.75 ** 2) + 0.4, corne = (sx, sy) => balayage(Array.from({ length: 18 }, (_, i) => { const t = i / 17; return [sx * (11.75 - t * 0.25), sy * (y0 + (R + 5 - y0) * t), -1.95 - 4.3 * t ** 2.3]; }), X, (t) => { const b = t > 0.86 ? Math.sqrt(Math.max(0.05, 1 - ((t - 0.86) / 0.14) ** 2)) : 1; return [(3 - 0.7 * t) * (0.5 + 0.5 * b), (4.4 - 2.1 * t) * b]; }, 28, 5);
+const boite = ({ R, Rd, ep }) => g("boite" + R, () => {
+  const L = Rd + 0.5, l = R - 0.15 - L, lun = Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * 1.5708; return [L + l * Math.sin(a), 0.72 + 1.13 * Math.cos(a)]; }), B = -3.9 - ep;
+  // Corne : bord intérieur droit, bord extérieur qui s'affine, dessus galbé qui plonge vers le poignet
+  const y0 = Math.sqrt((R - 0.6) ** 2 - 14.6 ** 2), large = (t) => 4.4 - 2.2 * t ** 0.85, corne = (sx, sy) => balayage(Array.from({ length: 24 }, (_, i) => { const t = i / 23; return [sx * (ENTRE + 0.15 + large(t) / 2), sy * (y0 + (R + CORNE - y0) * t), -2.95 - ep / 2 - 3.1 * t ** 2.2]; }), X, (t) => { const b = t > 0.86 ? Math.sqrt(Math.max(0.05, 1 - ((t - 0.86) / 0.14) ** 2)) : 1; return [large(t) * (0.55 + 0.45 * b), (4.7 + ep * 0.5 - (2.4 + ep * 0.5) * t) * b]; }, 32, 5);
   const cornes = new Maille(); for (const a of [-1, 1]) for (const b of [-1, 1]) cornes.avec(corne(a, b));
+  const dome = Array.from({ length: 15 }, (_, i) => { const r = (Rd * i) / 14; return [r, VERRE - 0.85 * (r / Rd) ** 2]; });
   return {
     lunette: tour([[Rd, -0.1], [Rd + 0.12, 1.1], [Rd + 0.35, 1.78], ...lun, [R - 0.4, 0.66], [R - 0.4, 0.52], [R - 0.05, 0.46]], 240), cornes,
-    carrure: tour([[R, 0.42], [R, -3.9]], 240), bas: tour([[R, -3.9], [R - 0.35, -4.35], [R - 0.95, -4.95]], 200),
-    fond: tour([[14.6, 0.7], [15.2, 0.7], [15.2, 4.9], [15.3, 5.4], [R - 1.2, 5.4], [R - 0.95, 4.95]], 200), verre: tour([[0, 2.72], [Rd * 0.5, 2.68], [Rd * 0.85, 2.5], [Rd, 2.28], [Rd + 0.36, 1.8]], 120), verreFond: tour([[0, 5.28], [15.3, 5.28]], 80),
+    carrure: tour([[R, 0.42], [R, B]], 240), bas: tour([[R, B], [R - 0.35, B - 0.45], [R - 0.95, B - 1.05]], 200),
+    fond: tour([[14.6, 0.7 + ep], [15.2, 0.7 + ep], [15.2, 4.9 + ep], [15.3, FOND + ep], [R - 1.2, FOND + ep], [R - 0.95, 4.95 + ep]], 200), verre: tour([...dome, [Rd + 0.36, 1.8]], 160), verreFond: tour([[0, FOND + ep - 0.12], [15.3, FOND + ep - 0.12]], 80),
   };
 });
 const couronne = () => g("couronne", () => new Maille().avec(roue(40, 0.158, 0.4, 3.3, { jante: 9 })).avec(tour([[0, 3.95], [1.5, 3.9], [2.5, 3.7], [3, 3.3]], 60)).avec(axe(1.7, -1.6, 0.5)));
@@ -164,7 +169,7 @@ function tourbillon(mod) {
 /* ---------- La montre assemblée ---------- */
 // conf = { modele, metal, cadran, aiguilles, bracelet } ; encre et gravure sont des textures déjà envoyées à la carte graphique
 export function montre(conf, encre, gravure) {
-  const mod = MODELES[conf.modele], { R, Rd } = mod, met = METAUX[conf.metal], b = boite(R, Rd), P = [], dos = tourY(Math.PI), pose = (geo, mat, m, plus) => { const q = { g: geo, mat, m, ...plus }; P.push(q); return q; };
+  const mod = MODELES[conf.modele], { R, Rd } = mod, met = METAUX[conf.metal], b = boite(mod), P = [], dos = tourY(Math.PI), axeC = -1.75 - mod.ep / 2, pose = (geo, mat, m, plus) => { const q = { g: geo, mat, m, ...plus }; P.push(q); return q; };
   const cad = CADRANS[conf.cadran], sombre = conf.cadran === "aventurine" ? { c: [0.02, 0.036, 0.09], r: 0.16, m: 1 } : cad, E = { encre: { t: encre, R: Rd } }, ai = AIGUILLES[conf.aiguilles], filet = poli(conf.aiguilles === "rose" ? METAUX.rose : ACIER, 0.08);
   pose(b.lunette, poli(met)); pose(b.cornes, poli(met, 0.08)); pose(b.carrure, brosse(met, 3)); pose(b.bas, poli(met)); pose(b.fond, brosse(met, 1), dos, { encre: { t: gravure, R } }); pose(b.verre, { c: [1, 1, 1], r: 0, m: 0, p: 13 }, null, { verre: true }); pose(b.verreFond, { c: [1, 1, 1], r: 0, m: 0, p: 13 }, dos, { verre: true });
   const cour = pose(couronne(), poli(met, 0.09));
@@ -195,7 +200,7 @@ export function montre(conf, encre, gravure) {
       const tr = (q, a, z = 0) => { q.m = suite(place(...q.centre, z), tourZ(-a * TAU)); }, bat = mod.alternances / 3600, s = Math.floor(e.s * bat) / bat;
       tr(mains.h, s / 43200); tr(mains.m, s / 3600); if (mains.s) tr(mains.s, s / 60); if (mains.j) tr(mains.j, (e.jour - 1) / 31); if (lune) lune.d[3] = e.phase;
       if (mains.cs) { const c = e.chrono; tr(mains.cs, c / 60); tr(mains.cm, Math.floor(c / 60) / 30); tr(mains.ch, c / 43200); }
-      cour.m = suite(place(R + 0.1 + e.tire * 0.9, 0, -1.75), tourY(Math.PI / 2)); poussoirs.forEach((q, i) => { q.m = suite(tourZ(q.a), place(R + 0.1 - e.appui[i] * 0.7, 0, -1.75), tourY(Math.PI / 2)); });
-      tb?.maj(s, e.reel); if (cal) { cal.maj(e.train, e.reel); vus.forEach((q, i) => { q.m = mul(dos, cal.P[i].m); }); }
+      cour.m = suite(place(R + 0.1 + e.tire * 0.9, 0, axeC), tourY(Math.PI / 2)); poussoirs.forEach((q, i) => { q.m = suite(tourZ(q.a), place(R + 0.1 - e.appui[i] * 0.7, 0, axeC), tourY(Math.PI / 2)); });
+      tb?.maj(s, e.reel); if (cal) { cal.maj(e.train, e.reel); vus.forEach((q, i) => { q.m = suite(dos, place(0, 0, mod.ep), cal.P[i].m); }); }
     } };
 }

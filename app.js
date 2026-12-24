@@ -26,17 +26,18 @@ releve(); setInterval(() => { if (!pause) { releve(); reveiller(); } }, 1000);
 /* ---------- Boucle de dessin : une vue ne se redessine que si elle est à l'écran et si quelque chose bouge ---------- */
 const vues = []; let boucle = 0, finesse = devicePixelRatio >= 1.5 ? Math.min(devicePixelRatio, 2) : 1.5;
 function vue(toile, dessiner, marge = "0px") {
-  const v = { toile, vue: false, sale: true, dessiner, taille() { const k = etroit() ? Math.min(devicePixelRatio, 2) : finesse, w = Math.round(toile.clientWidth * k), h = Math.round(toile.clientHeight * k); if (toile.width !== w || toile.height !== h) { toile.width = w; toile.height = h; } } };
+  const v = { toile, vue: false, sale: true, dessiner, taille() { const w = Math.round(toile.clientWidth * finesse), h = Math.round(toile.clientHeight * finesse); if (toile.width !== w || toile.height !== h) { toile.width = w; toile.height = h; v.sale = true; } } };
   new IntersectionObserver(([e]) => { v.vue = e.isIntersecting; if (v.vue) reveiller(); }, { rootMargin: marge }).observe(toile);
   new ResizeObserver(() => { v.sale = true; reveiller(); }).observe(toile); vues.push(v); return v;
 }
 function reveiller() { if (volume && !boucle) boucle = requestAnimationFrame(tour); }
-let avant = 0, lent = 0;
+let avant = 0, lent = 0, suivie = false; // suivie : l'image précédente appelait celle-ci, leur écart mesure donc la machine
 function tour(t) {
   boucle = 0; const dt = Math.min(0.1, (t - avant) / 1000); avant = t; let encore = false;
   for (const v of vues) if (v.vue && v.toile.clientWidth) { v.taille(); encore = v.dessiner(t, dt, v) || encore; v.sale = false; }
   // Carte graphique modeste : la définition baisse par paliers jusqu'à une image fluide
-  if (encore && dt > 0.034 && dt < 0.1) { if (++lent > 20 && finesse > 0.8) { finesse *= 0.8; lent = 0; } } else if (lent) lent--;
+  if (suivie && dt > 0.034) { lent += dt > 0.09 ? 4 : 1; if (lent > 20 && finesse > 0.6) { finesse *= 0.8; lent = 0; } } else if (lent) lent--;
+  suivie = encore;
   if (encore) reveiller();
 }
 const doux = (a, b, dt, k = 7) => a + (b - a) * (1 - Math.exp(-dt * k));
@@ -52,7 +53,7 @@ async function accueil() {
     // L'éclipse : la lumière part de derrière la montre et en fait le tour jusqu'à éclairer le cadran
     const e = 1 - (1 - entree) ** 3, lampe = suite(tourX(-2.25 * (1 - e) + y * 0.3), tourY(1.1 * (1 - e) - x * 0.45)), demi = etroit() ? Math.max(26, (24.8 * h) / l) : 25.6, R = (19.6 / demi) * (h / 2), but = etroit() ? l * 0.485 : Math.min(l - R - 60, Math.max(l * 0.5, $(".seuil-texte").getBoundingClientRect().right + 34 + R));
     m.maj({ s, jour: d.getDate(), phase: ciel.phase, tire, chrono: 0, appui: [0, 0], reel: s, train: s });
-    A.dessiner(toile, m.P, { racine: pose(-0.14 + x * 0.14, 0.15 + y * 0.1), demi, dx: (2 * but) / l - 1, dy: 0, lampe, feu: 0.25 + 0.75 * e }); return !sobre.matches && (!pause || entree < 1 || bouge);
+    A.dessiner(toile, m.P, { racine: pose(-0.14 + x * 0.14, -0.13 + y * 0.1), demi, dx: (2 * but) / l - 1, dy: 0, lampe, feu: 0.25 + 0.75 * e }); return !sobre.matches && (!pause || entree < 1 || bouge);
   });
   if (matchMedia("(hover: hover)").matches) $(".seuil").addEventListener("pointermove", (e) => { if (sobre.matches) return; cx = (e.clientX / innerWidth) * 2 - 1; cy = (e.clientY / innerHeight) * 2 - 1; reveiller(); });
   return v;
@@ -74,7 +75,7 @@ function refus(c, cle, v) {
   return null;
 }
 const ORDRE = ["modele", "metal", "cadran", "aiguilles", "bracelet"], TITRES = { cadran: "Cadran", aiguilles: "Aiguilles", bracelet: "Bracelet" };
-const outil = { m: null, lacet: 0.35, tangage: 0.16, vL: -0.16, vT: 0.14, cote: 0, sx: 0, reel: 0, train: 0, tire: 0, appui: [0, 0], chrono: { marche: 0, cumul: 0, montre: 0 }, encre: null, gravure: null, jour: 0, prise: null };
+const outil = { m: null, lacet: 0.35, tangage: -0.2, vL: -0.16, vT: -0.13, cote: 0, sx: 0, reel: 0, train: 0, tire: 0, appui: [0, 0], chrono: { marche: 0, cumul: 0, montre: 0 }, encre: null, gravure: null, jour: 0, prise: null };
 const feuille = document.createElement("canvas"), plaqueGravure = document.createElement("canvas");
 const accord = () => `${mots.modele[conf.modele]}, boîtier ${conf.metal === "acier" ? "en acier" : "en " + mots.metal[conf.metal]}, cadran ${mots.cadran[conf.cadran]}, aiguilles ${conf.aiguilles === "rose" ? "en or rose" : "en " + mots.aiguilles[conf.aiguilles]}, bracelet ${conf.bracelet === "maillons" ? "à " : "en "}${mots.bracelet[conf.bracelet]}`;
 function monter() {

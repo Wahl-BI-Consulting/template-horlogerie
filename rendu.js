@@ -21,9 +21,10 @@ float bruit(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1
 float panneau(vec3 d,vec3 c,vec2 t,float s){c=normalize(c);float k=dot(d,c);if(k<.02)return 0.;vec3 u=normalize(cross(vec3(0,1,0),c)),v=cross(c,u);vec2 q=abs(vec2(dot(d,u),dot(d,v))/k)-t;vec2 e=1.-smoothstep(-s,s,q);return e.x*e.y;}
 float plein=0.;
 vec3 studio(vec3 d,float r,float cle){ d=E*d; float s=.025+r*.75;
- vec3 c=mix(vec3(.014,.017,.026),vec3(.2,.225,.275),smoothstep(-.8,1.05,d.y+d.z*.2+d.x*.15));
- c+=vec3(.97,.985,1.04)*5.2*cle*panneau(d,vec3(-.5,.62,.6),vec2(.62,.3),s)/(1.+r*1.6);
- c+=vec3(1.,.99,.97)*2.6*panneau(d,vec3(.95,.12,.42),vec2(.13,.95),s)/(1.+r*1.6);
+ vec3 c=mix(vec3(.008,.01,.017),vec3(.15,.17,.215),smoothstep(-.55,1.05,d.y+d.z*.2+d.x*.15));
+ c+=vec3(.97,.985,1.04)*6.4*cle*(.62+.5*smoothstep(.2,.95,d.y))*panneau(d,vec3(-.5,.62,.6),vec2(.62,.3),s)/(1.+r*1.6);
+ c+=vec3(1.,.99,.97)*3.4*panneau(d,vec3(.95,.12,.42),vec2(.11,.95),s)/(1.+r*1.6);
+ c+=vec3(.9,.95,1.06)*2.4*panneau(d,vec3(.72,.5,-.5),vec2(.5,.1),s)/(1.+r);
  c+=vec3(.85,.92,1.1)*1.5*panneau(d,vec3(-.98,-.3,.12),vec2(.12,.8),s)/(1.+r);
  c+=vec3(.95,.98,1.03)*.7*plein*panneau(d,vec3(.28,.2,1.),vec2(.34,.5),s+.16);
  c+=vec3(.9,.95,1.05)*1.*panneau(d,vec3(.1,-.9,.42),vec2(1.,.14),s)/(1.+r);
@@ -38,6 +39,8 @@ float ombre(sampler2DShadow s,sampler2D z,mat4 S,float pen,float mini,float maxi
 float trait(float u,float s,float t){float a=fwidth(u);return clamp((t*.5*s-abs(fract(u/s+.5)-.5)*s)/a+.5,0.,1.);}
 // Taille-douce : des tailles espacées régulièrement à l'écran, plus larges là où la lumière est forte
 float tailles(float u,float t,float px){float w=fwidth(u)*px,k=exp2(floor(log2(w))),f=fract(log2(w));return max(trait(u,2.*k,t*mix(1.,.92,f)),trait(u+k,2.*k,t*(1.-f)));}
+// Mers de la Lune vues de l'hémisphère nord : centre et demi-axes sur un disque de rayon 1
+const vec4 MERS[11]=vec4[11](vec4(-.23,.54,.33,.3),vec4(.265,.47,.19,.18),vec4(.5,.15,.26,.2),vec4(.82,.29,.08,.12),vec4(.76,-.13,.13,.2),vec4(.55,-.26,.1,.1),vec4(-.76,.24,.17,.45),vec4(-.575,-.4,.11,.12),vec4(-.29,-.34,.24,.17),vec4(-.5,.1,.24,.17),vec4(.02,.83,.36,.05));
 void main(){
  vec3 n=normalize(N),v=normalize(oeil-P),l=L;if(dot(n,v)<0.)n=-n; int motif=int(Q.z+.5); float r=Q.x,metal=Q.y,k=Q.w; vec3 base=C.rgb;plein=metal;
  if(ident_>0.){sortie=vec4(ident_/255.,0.,0.,1.);return;}
@@ -54,20 +57,22 @@ void main(){
   for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 o=vec2(x,y),e=o+(h2(i+o)-.5)*(motif==9?.42:.8)+.5-f;float d=motif==9?pow(pow(abs(e.x),3.)+pow(abs(e.y),3.),1./3.):length(e);if(d<a){b=a;a=d;da=e;}else if(d<b)b=d;}
   float s=smoothstep(.0,motif==9?.2:.35,b-a);n=normalize(n-R*vec3(da*(1.-s)*(motif==9?1.1:.5),0.)*.9+R*vec3(bruit(g*9.)-.5,bruit(g*9.+5.)-.5,0.)*.1);base*=mix(.38,1.,s);r=mix(.6,r,s);}
  float a=1.;
- if(encre>0.){vec4 e=texture(T,l.xy/(2.*encre)+.5);base=base*(1.-e.a)+e.rgb;a=1.-e.a;}
- if(motif==10){vec2 e=(l.xy-D.xy)/D.z;vec3 q=vec3(e,sqrt(max(0.,1.-dot(e,e))));n=normalize(R*vec3(e*.75,q.z+.25));float c=smoothstep(-.035,.035,dot(q,vec3(sin(D.w),0.,-cos(D.w))));float s=bruit(q.xy*3.1+4.)*.6+bruit(q.xy*7.+1.)*.3+bruit(q.xy*17.)*.1;vec3 lu=mix(vec3(.42,.44,.49),vec3(.95,.96,.99),smoothstep(.28,.62,s));base=mix(vec3(.012,.016,.035),lu,c);metal=0.;r=mix(.12,.55,c);}
+ if(encre>0.){vec4 e=texture(T,l.xy/(2.*encre)+.5);base=base*(1.-e.a)+e.rgb;a=1.-e.a;metal*=a;}
+ if(motif==10){vec2 e=(l.xy-D.xy)/D.z;vec3 q=vec3(e,sqrt(max(0.,1.-dot(e,e))));n=normalize(R*vec3(e*.75,q.z+.25));float c=smoothstep(-.035,.035,dot(q,vec3(sin(D.w),0.,-cos(D.w))));vec2 w=q.xy+(vec2(bruit(q.xy*6.)+.5*bruit(q.xy*15.),bruit(q.xy*6.+7.)+.5*bruit(q.xy*15.+3.))-.75)*.17;float s=0.;for(int i=0;i<11;i++){vec2 f=(w-MERS[i].xy)/MERS[i].zw;s=1.-(1.-s)*smoothstep(.45,1.3,length(f));}
+  s=smoothstep(.12,.8,s*(.72+.5*bruit(q.xy*7.)));float e2=length(q.xy-vec2(-.14,-.68)),an=atan(q.y+.68,q.x+.14);float ra=smoothstep(.75,.05,e2)*(.35+.65*smoothstep(.45,.8,bruit(vec2(an*5.,2.))))+smoothstep(.1,.0,length(q.xy-vec2(-.34,.17)));
+  vec3 lu=mix(vec3(.86,.87,.88)*(.86+.2*bruit(q.xy*15.)),vec3(.33,.35,.4),clamp(s-ra*.25,0.,1.))+ra*.16;base=mix(vec3(.012,.016,.035),lu,c);metal=0.;r=mix(.12,.55,c);}
  vec3 cl=normalize(transpose(E)*normalize(vec3(-.5,.62,.6)));
  float o=ombre(o1,z1,S1,1.1,.0006,.028,n),ao=ombre(o2,z2,S2,2.6,.004,.03,n); ao=mix(.34,1.,ao);
  float nv=max(dot(n,v),0.); vec3 F0=mix(vec3(.045),base,metal),F=F0+(max(vec3(1.-r),F0)-F0)*pow(1.-nv,5.),spec=vec3(0.);
  if(etal>0.){t=normalize(R*t);vec3 b=normalize(cross(n,t));float w=0.;for(int i=-4;i<5;i++){float x=float(i)/4.,g=exp(-x*x*2.2);spec+=g*studio(reflect(-v,normalize(n+b*x*etal)),r*.5+.1,mix(.12,1.,o));w+=g;}spec/=w;}
  else spec=studio(reflect(-v,n),r,mix(.12,1.,o));
- vec3 rf=reflect(-v,n); float bas=max(-dot(rf,normalize(M[2].xyz)),0.);
+ vec3 rf=reflect(-v,n);
  float nl2=max(dot(n,cl),0.); vec3 amb=mix(vec3(.05,.055,.07),vec3(.2,.215,.25),n.y*.4+.6)*feu*1.7;
  vec3 dif=base*(1.-metal)*(amb*ao+vec3(1.,.995,.98)*2.25*nl2*o*feu);
  vec3 c=dif+spec*F*grain*mix(ao,1.,.25)*(metal>.5?1.:mix(1.,ao,.5));
  if(motif==7){vec2 q=g*7.;vec2 i=floor(q);float e=h1(i);vec2 f=fract(q)-.5-(h2(i)-.5)*.6;float p=pow(max(0.,sin(e*40.+dot(v.xy,vec2(9.,7.))*3.+cl.x*8.)),14.)*step(.45,e);c+=a*vec3(.75,.85,1.15)*p*smoothstep(.22,.02,length(f))*2.2*o*feu;}
  if(motif==12)c+=vec3(.5,.012,.05)*(.25+.75*pow(max(0.,dot(n,normalize(v-cl*.6))),2.))*ao*feu;
- if(motif==13){float f=.035+.7*pow(1.-nv,5.);vec3 s=studio(rf,.02,1.)*f*vec3(.8,.92,1.15);sortie=vec4(pow(s/(1.+s*.4),vec3(1./2.2))*.8,f*.35);return;}
+ if(motif==13){float f=.026+.8*pow(1.-nv,5.);vec3 s=studio(rf,.015,1.)*f*vec3(.82,.93,1.12);s=pow(s/(1.+s*.5),vec3(1./2.2));sortie=vec4(s*.32,max(s.b*.18,f*.4));return;}
  if(burin>0.){
   float y=1.-exp(-(dot(dif,vec3(.3))+dot(spec*mix(ao,1.,.2),vec3(.13)))*.62);y*=mix(1.15,.16,smoothstep(.05,1.,length(P-foyer.xyz)/foyer.w));y=clamp(y*1.1-.03,0.,1.);
   vec3 d1=normalize(D.xyz),d2=normalize(cross(d1,vec3(.31,.17,.93)));
