@@ -139,15 +139,15 @@
     border-bottom:1px solid var(--line-soft);
   }
   .nav__inner{
-    display:flex; align-items:center; justify-content:space-between; gap:1rem;
+    display:flex; align-items:center; justify-content:space-between; gap:1.6rem;
     min-height:70px;
   }
   .brand{ display:flex; align-items:center; gap:.7rem; color:var(--bone); }
-  .brand__word{ font-family:var(--serif); font-size:1.32rem; letter-spacing:.34em; text-transform:uppercase; }
+  .brand__word{ font-family:var(--serif); font-size:1.28rem; letter-spacing:.18em; text-transform:uppercase; white-space:nowrap; }
   .brand__word b{ font-weight:400; color:var(--gold); }
-  .navlinks{ display:flex; align-items:center; gap:2rem; }
+  .navlinks{ display:flex; align-items:center; gap:clamp(.9rem,1.7vw,1.6rem); }
   .navlinks a{
-    color:var(--muted); font-size:.8rem; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--muted); font-size:.8rem; letter-spacing:.1em; text-transform:uppercase; white-space:nowrap;
     font-weight:500; transition: color .2s ease; position:relative; padding-block:.35rem;
   }
   .navlinks a::after{
@@ -172,7 +172,7 @@
   .btn--gold:hover{ color:#0d0a05; box-shadow: 0 10px 40px -14px rgba(201,168,106,.85); filter:brightness(1.05); }
   .btn__dot{ width:5px; height:5px; border-radius:50%; background:currentColor; opacity:.7; }
 
-  .nav .btn{ padding:.62rem 1.1rem; }
+  .nav .btn{ padding:.62rem 1.1rem; letter-spacing:.1em; white-space:nowrap; }
   .nav__burger{ display:none; }
 
   /* =======================================================
@@ -390,10 +390,11 @@
   /* =======================================================
      RESPONSIVE
      ======================================================= */
-  @media (max-width: 980px){
+  @media (max-width: 1090px){
     .nav__inner{ flex-wrap:wrap; row-gap:0; }
     .navlinks{ order:3; width:100%; flex-wrap:wrap; gap:0 1.4rem; padding-bottom:.5rem; }
-    .navlinks a{ white-space:nowrap; }
+  }
+  @media (max-width: 980px){
     .hero__grid{ grid-template-columns:1fr; }
     .hero__stack{ order:-1; }
     .collection{ grid-template-columns:1fr 1fr; }
