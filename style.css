@@ -81,7 +81,7 @@ label:has(:focus-visible) { outline: 2px solid var(--blanc); outline-offset: 4px
 label.non { color: #868ea1; }
 label.non span:last-child { text-decoration: line-through; }
 .modele { flex-basis: 100%; }
-.modele span { font: 300 2.1rem/1.1 Cormorant, Georgia, serif; padding: 6px 0; }
+.modele span { font: 300 2.1rem/1.1 Cormorant, Georgia, serif; padding: 6px 0; min-width: 0; overflow-wrap: anywhere; }
 .modele small { display: block; margin-top: 4px; font: 400 .9375rem/1.4 "Inter Tight", sans-serif; color: var(--gris); }
 .modele:has(:checked) span { font-weight: 500; }
 .modele:not(:has(:checked)) span { color: #a9b1c2; }
@@ -204,6 +204,8 @@ html:not(.volume) .g-anglage div { position: static; padding: 60px var(--m); max
   .rdv { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) { .deux { grid-template-columns: 1fr; } .relu dl { grid-template-columns: 1fr; gap: 2px; } .relu dd { margin-bottom: 14px; } }
+/* Texte agrandi sur un petit écran */
+@media (max-width: 19em) { .mesures tr { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mesures table { font-size: .78rem; } .mesures :is(th, td) { overflow-wrap: anywhere; hyphens: auto; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 /* Écran étroit et bas : le relevé de l'heure passe sous le bouton sans le toucher */
 @media (min-width: 761px) and (max-width: 1090px) and (max-height: 760px) { .seuil-texte { top: 0; translate: none; padding-top: 34px; } .seuil-texte p { margin: 16px 0 20px; } .releve > p:first-child { display: none; } }
