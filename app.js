@@ -102,7 +102,7 @@ function lacher() { if (outil.porte) A.oublier(outil.porte.neufs); outil.porte =
 function mesurer() {
   const mod = MODELES[conf.modele], r = reglage(mod, conf.bracelet, outil.tour), c = cotes(mod), moindre = conf.modele !== "heritage" && r.libre < 0 && reglage(MODELES.heritage, conf.bracelet, outil.tour).libre >= 0;
   $("#tour-lu").textContent = mm(outil.tour);
-  $("#porte-dit").textContent = `${mm(c.cornes)} d’une corne à l’autre, sur un poignet large d’environ ${Math.round(r.largeur)}\u00a0mm : ${r.libre < 0 ? `les cornes dépassent.${moindre ? ` L’Héritage 1896 y tient, avec ${mm(cotes(MODELES.heritage).cornes)}.` : ""}` : `il reste ${mm(Math.round(r.libre))} de chaque côté.`} Bracelet : ${r.texte}.`;
+  $("#porte-dit").textContent = `${mm(c.cornes)} d’une corne à l’autre, sur un poignet large d’environ ${Math.round(r.largeur)}\u00a0mm : ${r.libre < 0 ? `les cornes dépassent.${moindre ? ` L’Héritage 1896 y tient, avec ${mm(cotes(MODELES.heritage).cornes)}.` : ""}` : r.libre < 0.5 ? "les cornes arrivent juste au bord." : `il reste ${mm(Math.round(r.libre))} de chaque côté.`} Bracelet : ${r.texte}.`;
 }
 $("#tour").addEventListener("input", (e) => { outil.tour = +e.target.value; outil.mesure = true; mesurer(); if (volume) lacher(); decrire(); noter(); etabli.sale = true; reveiller(); });
 function choisir(cle, v) {
@@ -245,12 +245,13 @@ $("#demande").addEventListener("submit", (e) => {
 });
 
 /* ---------- Mise en route ---------- */
-boutons(); const duLien = reprendre() && performance.getEntriesByType("navigation")[0]?.type !== "reload";
+boutons(); const duLien = reprendre() && performance.getEntriesByType("navigation")[0]?.type !== "reload"; decrire(); mesurer();
+if (duLien) montrerOutil();
 if (A) {
   await Promise.all(["500 20px Cormorant", '500 20px "Inter Tight"'].map((f) => document.fonts.load(f, "XIIÉ12").catch(() => 0)));
-  await accueil(); requestAnimationFrame(() => setTimeout(() => { monter(); profils(); gestes(); eclate(); reveiller(); if (duLien) montrerOutil(); }, 60));
+  await accueil(); requestAnimationFrame(() => setTimeout(() => { monter(); profils(); gestes(); eclate(); reveiller(); }, 60));
   A.gl.canvas.addEventListener("webglcontextlost", repli);
-} else { repli(); if (duLien) montrerOutil(); }
+} else repli();
 // Sans carte graphique, ou si elle décroche : le dessin SVG prend la place du volume
 function repli() {
   if (replie) return; replie = true; volume = false; document.documentElement.classList.remove("volume"); $$(".pause").forEach((b) => { b.hidden = true; }); const s = $(".seuil .trace").cloneNode(true);

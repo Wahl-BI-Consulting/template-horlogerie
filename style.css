@@ -107,7 +107,7 @@ input[type="checkbox"]:checked { border-color: var(--metal); background: var(--m
 .mesures h2 { color: var(--nuit); font-size: clamp(2.4rem, 3.7vw, 3.9rem); } .mesures-tete { grid-area: 1 / 1; align-self: start; padding-right: 24px; } .mesures-tete p { margin-top: 24px; max-width: 22em; }
 .mesures table { grid-area: 1 / 1 / 2 / 3; border-collapse: collapse; table-layout: fixed; width: 100%; } .mesures thead td { width: 30%; } .mesures :focus-visible { outline-color: var(--nuit); }
 .mesures th, .mesures td { padding: 11px 20px 11px 0; text-align: left; vertical-align: top; font-weight: 400; } .mesures tbody tr { border-top: 1px solid #aeb5c4; }
-.mesures tbody th { color: #4a5164; } .mesures tbody td { color: var(--nuit); font-variant-numeric: tabular-nums; } .mesures tr:last-child > * { padding-block: 4px; } .mesures tr:last-child th { line-height: 44px; }
+.mesures tbody th { color: #4a5164; } .mesures tbody td { color: var(--nuit); font-variant-numeric: tabular-nums; } .mesures tbody tr:last-child > * { padding-block: 4px; } .mesures tbody tr:last-child th { line-height: 44px; }
 .mesures thead th { font: 500 1.55rem/1.1 Cormorant, Georgia, serif; color: var(--nuit); padding-bottom: 22px; vertical-align: bottom; }
 .mesures canvas { width: 100%; height: clamp(300px, 31vw, 480px); margin: 0 0 18px -6%; } html:not(.volume) .mesures canvas { display: none; }
 
@@ -195,7 +195,7 @@ html:not(.volume) .g-anglage div { position: static; padding: 60px var(--m); max
   .chrono, .allure, .porter { padding: 8px var(--m) 8px; gap: 6px 10px; } .porter { gap: 0 12px; } .porter output { font-size: 1.55rem; } .porter p { font-size: .875rem; line-height: 1.35; min-height: 5.4em; } .chrono { justify-content: space-between; } .temps { font-size: 1.55rem; min-width: 5.1em; } .chrono button { min-width: 0; padding: 0 11px; min-height: 44px; } .chrono #vitesse { font-size: .875rem; line-height: 1.35; min-height: 2.7em; }
   .reglages { padding: 44px var(--m) 70px; max-width: none; }
   .cotes { gap: 6px 14px; } .porter input { flex: 1 1 90px; }
-  .mesures { display: block; } .mesures table { margin-top: 28px; font-size: .9375rem; } .mesures thead td { display: none; } .mesures tr { display: grid; grid-template-columns: repeat(3, 1fr); } .mesures tbody th { grid-column: 1 / -1; padding: 10px 0 0; } .mesures tbody td { padding: 2px 10px 12px 0; hyphens: auto; } .mesures tr:last-child th { display: none; } .mesures thead th { padding: 0 10px 14px 0; font-size: 1.2rem; } .mesures canvas { height: 58vw; }
+  .mesures { display: block; } .mesures table { margin-top: 28px; font-size: .9375rem; } .mesures thead td { display: none; } .mesures tr { display: grid; grid-template-columns: repeat(3, 1fr); } .mesures tbody th { grid-column: 1 / -1; padding: 10px 0 0; } .mesures tbody td { padding: 2px 10px 12px 0; hyphens: auto; } .mesures tbody tr:last-child th { display: none; } .mesures thead th { padding: 0 10px 14px 0; font-size: 1.2rem; } .mesures canvas { height: 58vw; }
   .gestes { display: block; } .gestes canvas, .g-anglage canvas { height: 92vw; } .g-anglage { display: grid; } .g-anglage div { position: static; max-width: none; padding: 56px var(--m) 0; } .g-anglage canvas { order: 2; }
   .gestes article div { padding: 0 var(--m) 36px; } .g-anglage div { padding: 56px var(--m) 0 !important; }
   .eclate canvas { height: 150vw; max-height: 92svh; }

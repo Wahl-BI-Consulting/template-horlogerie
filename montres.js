@@ -4,7 +4,7 @@ import { Maille, anneau, arc, axe, balayage, barre, dans, doigt, fondu, lame, mu
 const TAU = Math.PI * 2, X = [1, 0, 0], reserve = {}, g = (cle, f) => (reserve[cle] ||= f());
 export const METAUX = { acier: [0.78, 0.8, 0.83], rose: [0.92, 0.58, 0.42], gris: [0.79, 0.745, 0.67] };
 export const poli = (c, r = 0.06) => ({ c, r, m: 1 }), brosse = (c, p, k = 0, r = 0.2) => ({ c, r, m: 1, p, k });
-const BLEU = [0.045, 0.1, 0.42], LAITON = [0.83, 0.66, 0.42], NICKEL = [0.66, 0.655, 0.64], ACIER = [0.7, 0.71, 0.73], TITANE = [0.6, 0.6, 0.62], RUBIS = { c: [0.32, 0.01, 0.035], r: 0.05, m: 0, p: 12 };
+const BLEU = [0.016, 0.045, 0.23], LAITON = [0.83, 0.66, 0.42], NICKEL = [0.66, 0.655, 0.64], ACIER = [0.7, 0.71, 0.73], TITANE = [0.6, 0.6, 0.62], RUBIS = { c: [0.32, 0.01, 0.035], r: 0.05, m: 0, p: 12 };
 export const AIGUILLES = { bleuies: poli(BLEU, 0.12), polies: poli(ACIER, 0.08), rose: poli(METAUX.rose, 0.08) };
 export const CADRANS = {
   email: { c: [0.97, 0.96, 0.93], r: 0.06, m: 0, p: 6, encre: "#14161d" }, argent: { c: [0.7, 0.71, 0.73], r: 0.2, m: 1, p: 2, k: 1, encre: "#10131b" },
