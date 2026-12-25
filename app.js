@@ -2,9 +2,11 @@
 import "./menu.js";
 import { suite, tourX, tourY, tourZ, place } from "./geometrie.js";
 import { atelierRendu, pose } from "./rendu.js";
-import { CADRANS, MODELES, calibre, graver, montre, peindre } from "./montres.js";
+import { CADRANS, MODELES, calibre, cotes, graver, montre, peindre } from "./montres.js";
 import { GESTES } from "./gestes.js";
 import { lune } from "./ciel.js";
+import { enrouler, reglage, support } from "./poignet.js";
+import { composer } from "./fiche.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], sobre = matchMedia("(prefers-reduced-motion: reduce)"), etroit = () => innerWidth < 900;
 const A = (() => { try { return atelierRendu(); } catch { return null; } })();
@@ -75,21 +77,31 @@ function refus(c, cle, v) {
   return null;
 }
 const ORDRE = ["modele", "metal", "cadran", "aiguilles", "bracelet"], TITRES = { cadran: "Cadran", aiguilles: "Aiguilles", bracelet: "Bracelet" };
-const outil = { m: null, lacet: 0.35, tangage: -0.2, vL: -0.16, vT: -0.13, cote: 0, sx: 0, reel: 0, train: 0, tire: 0, appui: [0, 0], chrono: { marche: 0, cumul: 0, montre: 0 }, encre: null, gravure: null, jour: 0, prise: null };
+const outil = { m: null, lacet: 0.35, tangage: -0.2, vL: -0.16, vT: -0.13, cote: 0, sx: 0, reel: 0, train: 0, tire: 0, appui: [0, 0], chrono: { marche: 0, cumul: 0, montre: 0 }, encre: null, gravure: null, jour: 0, prise: null, demi: 27.6, tour: 170, mesure: false, porte: null };
+const VUES = [[-0.16, -0.13], [Math.PI + 0.17, -0.13], [0.36, -0.5]], mm = (v) => `${String(Math.round(v * 10) / 10).replace(".", ",")}\u00a0mm`;
 const feuille = document.createElement("canvas"), plaqueGravure = document.createElement("canvas");
 const accord = () => `${mots.modele[conf.modele]}, boîtier ${conf.metal === "acier" ? "en acier" : "en " + mots.metal[conf.metal]}, cadran ${mots.cadran[conf.cadran]}, aiguilles ${conf.aiguilles === "rose" ? "en or rose" : "en " + mots.aiguilles[conf.aiguilles]}, bracelet ${conf.bracelet === "maillons" ? "à " : "en "}${mots.bracelet[conf.bracelet]}`;
+function decrire() { $("#fiche").textContent = `${accord()}${conf.gravure ? `, gravure «\u00a0${conf.gravure}\u00a0»` : ""}${outil.mesure ? `, poignet de ${mm(outil.tour)}` : ""}.`; $("#avec-dit").textContent = $("#fiche").textContent; $("#montre").setAttribute("aria-label", `Montre composée : ${accord()}`); }
 function monter() {
   if (volume) {
     outil.jour = instant().getDate(); outil.encre = A.texture(peindre(conf.modele, conf.cadran, outil.jour, feuille), outil.encre); outil.gravure = A.texture(graver(conf.gravure, MODELES[conf.modele].R, plaqueGravure), outil.gravure);
-    outil.m = montre(conf, outil.encre, outil.gravure); if (outil.cote) outil.m.ouvrir(); etabli.sale = true; reveiller();
+    outil.m = montre(conf, outil.encre, outil.gravure); lacher(); if (outil.cote === 1) outil.m.ouvrir(); etabli.sale = true; reveiller();
   } else { const s = $(".scene .trace"); s.style.setProperty("--metal", $(`[name=metal][value=${conf.metal}] + span`).style.getPropertyValue("--p")); const teinte = (c, k, v) => { $("." + c, s).style.fill = $(`[name=${k}][value=${v}] + span`).style.getPropertyValue("--p"); }; teinte("fond", "cadran", conf.cadran); teinte("aiguille", "aiguilles", conf.aiguilles); teinte("cuir", "bracelet", conf.bracelet); $(".encre", s).style.fill = $(".trait", s).style.stroke = CADRANS[conf.cadran].encre; }
   document.documentElement.style.setProperty("--metal", { acier: "#d7dce6", rose: "#e8b096", gris: "#ddd5c6" }[conf.metal]);
-  $("#fiche").textContent = accord() + (conf.gravure ? `, gravure «\u00a0${conf.gravure}\u00a0»` : "") + "."; $("#avec-dit").textContent = $("#fiche").textContent; $("#montre").setAttribute("aria-label", `Montre composée : ${accord()}`);
-  const chrono = conf.modele === "meridien"; $("#chrono").hidden = !chrono || outil.cote === 1; $("#allure").hidden = !volume || outil.cote === 0;
-  $("#rapports").textContent = conf.modele === "celeste" ? "Roue moyenne : un tour en 7 min 30 s. La cage porte l’échappement et tourne en une minute." : `Centre : un tour par heure. Seconde : un tour par minute. Balancier : ${MODELES[conf.modele].alternances / 7200} allers-retours par seconde.`;
+  decrire(); panneaux(); mesurer();
+  $("#rapports").textContent = conf.modele === "celeste" ? "Roue moyenne : un tour en 7 min 30 s. La cage porte l’échappement et tourne en une minute." : conf.modele === "meridien" ? "Le mécanisme du chronographe est placé côté cadran, sous les compteurs. Balancier : 5 allers-retours par seconde." : `Centre : un tour par heure. Seconde : un tour par minute. Balancier : 3 allers-retours par seconde.`;
   for (const cle of ["cadran", "aiguilles", "bracelet"]) for (const i of $$(`[name=${cle}]`)) i.closest("label").classList.toggle("non", !!refus(conf, cle, i.value));
   for (const cle of ORDRE) $(`[name=${cle}][value=${conf[cle]}]`).checked = true;
 }
+// Sous la montre : le chronographe, le rouage ou le poignet, selon le côté montré
+function panneaux() { const c = outil.cote; $("#chrono").hidden = conf.modele !== "meridien" || c > 0; $("#allure").hidden = !volume || c !== 1; $("#porter").hidden = volume && c !== 2; $(".scene").classList.toggle("portee", c === 2); }
+function lacher() { if (outil.porte) A.oublier(outil.porte.neufs); outil.porte = null; }
+function mesurer() {
+  const mod = MODELES[conf.modele], r = reglage(mod, conf.bracelet, outil.tour), c = cotes(mod), moindre = conf.modele !== "heritage" && r.libre < 0 && reglage(MODELES.heritage, conf.bracelet, outil.tour).libre >= 0;
+  $("#tour-lu").textContent = mm(outil.tour);
+  $("#porte-dit").textContent = `${mm(c.cornes)} d’une corne à l’autre, sur un poignet large d’environ ${Math.round(r.largeur)}\u00a0mm : ${r.libre < 0 ? `les cornes dépassent.${moindre ? ` L’Héritage 1896 y tient, avec ${mm(cotes(MODELES.heritage).cornes)}.` : ""}` : `il reste ${mm(Math.round(r.libre))} de chaque côté.`} Bracelet : ${r.texte}.`;
+}
+$("#tour").addEventListener("input", (e) => { outil.tour = +e.target.value; outil.mesure = true; mesurer(); if (volume) lacher(); decrire(); noter(); etabli.sale = true; reveiller(); });
 function choisir(cle, v) {
   for (const k of ["cadran", "aiguilles", "bracelet"]) $("#r-" + k).textContent = "";
   const non = refus(conf, cle, v);
@@ -98,17 +110,20 @@ function choisir(cle, v) {
   conf[cle] = v;
   // Les choix qui suivent s'adaptent, et l'outil dit pourquoi
   for (const k of ORDRE.slice(ORDRE.indexOf(cle) + 1)) { const n = refus(conf, k, conf[k]); if (n) { conf[k] = $$(`[name=${k}]`).map((i) => i.value).find((w) => !refus(conf, k, w) && !(k === "cadran" && w === "email")); $("#r-" + k).textContent = `${n[0]} ${TITRES[k]} ${mots[k][conf[k]]} à la place.`; } }
-  monter();
+  monter(); noter();
 }
 $("#choix").addEventListener("change", (e) => { if (e.target.type === "radio") choisir(e.target.name, e.target.value); });
 $("#choix").addEventListener("submit", (e) => e.preventDefault());
-let attente = 0;
+let attente = 0; const gravable = (s) => [...s.normalize("NFC")].filter((c) => /[\p{Script=Latin}\d .,;:'’&+\-/()!?·°]/u.test(c)).slice(0, 20).join("");
 $("#gravure").addEventListener("input", (e) => {
-  const brut = e.target.value, net = [...brut.normalize("NFC")].filter((c) => /[\p{Script=Latin}\d .,;:'’&+\-/()!?·°]/u.test(c)).slice(0, 20).join(""), mauvais = net !== brut.normalize("NFC");
+  const brut = e.target.value, net = gravable(brut), mauvais = net !== brut.normalize("NFC");
   $("#g-refus").textContent = mauvais ? "Seuls les lettres latines, les chiffres et la ponctuation se gravent." : ""; if (mauvais) e.target.value = net;
-  conf.gravure = net.replace(/'/g, "’").trim(); $("#g-reste").textContent = `${[...net].length} sur 20`; clearTimeout(attente); attente = setTimeout(() => { monter(); if (volume && conf.gravure && !outil.cote) tourner(1); }, 250);
+  conf.gravure = net.replace(/'/g, "’").trim(); $("#g-reste").textContent = `${[...net].length} sur 20`; clearTimeout(attente); attente = setTimeout(() => { monter(); noter(); if (volume && conf.gravure && !outil.cote) tourner(1); }, 250);
 });
-function tourner(c) { outil.cote = c; if (c) outil.m?.ouvrir(); outil.vL = c ? Math.PI + 0.17 : -0.16; $$("[data-cote]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.cote === c))); if (sobre.matches) outil.lacet = outil.vL; $("#chrono").hidden = conf.modele !== "meridien" || c === 1; $("#allure").hidden = !volume || c === 0; reveiller(); }
+function tourner(c) {
+  if (c === 2 && outil.cote === 1) outil.lacet = 1; outil.cote = c; if (c === 1) outil.m?.ouvrir(); [outil.vL, outil.vT] = VUES[c]; if (sobre.matches) [outil.lacet, outil.tangage] = VUES[c];
+  $$("[data-cote]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.cote === c))); panneaux(); etabli.sale = true; reveiller();
+}
 $$("[data-cote]").forEach((b) => b.addEventListener("click", () => tourner(+b.dataset.cote)));
 
 // Chronographe : départ, arrêt, remise à zéro, au dixième de seconde
@@ -122,8 +137,39 @@ function depart() {
 function remettre(muet) { if (ch.marche && !muet) { $("#vitesse").textContent = "Arrêtez d’abord le chronographe : la remise à zéro est bloquée pendant la marche."; return; } outil.appui[1] = muet ? 0 : 1; ch.marche = ch.cumul = 0; $("#temps").textContent = lire(0); $("#vitesse").textContent = "Chronométrez un kilomètre : le tachymètre donne la vitesse."; boutons(); reveiller(); }
 $("#depart").addEventListener("click", depart); $("#zero").addEventListener("click", () => remettre());
 
+/* ---------- Emporter la montre : un lien qui la contient, une fiche A4 à l'échelle 1 ---------- */
+const adresse = () => `${location.origin}${location.pathname}#montre=${ORDRE.map((k) => conf[k]).join(",")},${outil.mesure ? outil.tour : ""},${encodeURIComponent(conf.gravure)}`;
+let note = 0; function noter() { clearTimeout(note); note = setTimeout(() => history.replaceState(null, "", adresse()), 400); }
+// Lit la composition dans l'adresse. Chaque valeur est comparée aux choix de l'atelier ; ce qui n'existe pas est remplacé.
+function reprendre() {
+  if (!location.hash.startsWith("#montre=")) return false;
+  const lu = location.hash.slice(8).split(","), tour = /^\d{3}$/.test(lu[5]) ? +lu[5] : 0; let juste = lu.length === 7, texte = ""; remettre(true);
+  ORDRE.forEach((k, i) => { const bon = (v) => Object.hasOwn(mots[k], v) && !refus(conf, k, v); if (bon(lu[i])) conf[k] = lu[i]; else { juste = false; if (!bon(conf[k])) conf[k] = Object.keys(mots[k]).find(bon); } });
+  outil.mesure = tour >= 140 && tour <= 210; if (outil.mesure) $("#tour").value = outil.tour = tour; else if (lu[5]) juste = false;
+  try { texte = decodeURIComponent(lu[6] || ""); } catch { juste = false; } const net = gravable(texte); if (net !== texte.normalize("NFC")) juste = false;
+  $("#gravure").value = net; conf.gravure = net.replace(/'/g, "’").trim(); $("#g-reste").textContent = `${[...net].length} sur 20`;
+  $("#emporte-dit").textContent = juste ? "Composition reprise du lien." : "Ce lien ne décrit pas une montre réalisable\u00a0: la composition a été corrigée."; return true;
+}
+const montrerOutil = () => $("#composer").scrollIntoView({ behavior: "instant" });
+addEventListener("hashchange", () => { if (reprendre()) { monter(); montrerOutil(); } });
+$("#copier").addEventListener("click", async () => {
+  const c = $("#lien"); c.value = adresse();
+  try { await navigator.clipboard.writeText(c.value); c.hidden = true; $("#emporte-dit").textContent = "Lien copié. Il rouvre la page sur cette montre."; } catch { c.hidden = false; c.focus(); c.select(); $("#emporte-dit").textContent = "Copiez l’adresse ci-dessous\u00a0: elle rouvre la page sur cette montre."; }
+});
+$$("[data-prendre]").forEach((b) => b.addEventListener("click", () => { choisir("modele", b.dataset.prendre); montrerOutil(); $(`[name=modele][value=${conf.modele}]`).focus({ preventScroll: true }); }));
+$("#imprimer").addEventListener("click", () => print());
+addEventListener("beforeprint", () => {
+  const d = instant(), mod = MODELES[conf.modele], c = cotes(mod);
+  composer($("#feuille"), {
+    A: volume ? A : null, conf, encre: outil.encre, gravure: outil.gravure, secours: $(".scene .trace") || $(".seuil .trace"), adresse: adresse(), date: new Intl.DateTimeFormat("fr-CH", { dateStyle: "long" }).format(d), instant: { s: 36540, jour: outil.jour || d.getDate(), phase: ciel.phase },
+    lignes: [["Boîtier", `${majuscule(mots.metal[conf.metal])}, ${mm(c.diametre)}, épaisseur ${mm(c.epaisseur)}`], ["Cadran", majuscule(mots.cadran[conf.cadran])], ["Aiguilles", majuscule(mots.aiguilles[conf.aiguilles])], ["Bracelet", `${majuscule(mots.bracelet[conf.bracelet])}, ${mm(c.entre)} entre les cornes`],
+      ["Poignet", outil.mesure ? `${mm(outil.tour)}\u00a0: ${reglage(mod, conf.bracelet, outil.tour).texte}` : "À mesurer avec le ruban"], ["Gravure", conf.gravure || "Aucune"], ["Verre", "Saphir bombé, fond saphir"], ["Calibre", `Remontage manuel, ${Math.floor(mod.alternances / 1000)}’${String(mod.alternances % 1000).padStart(3, "0")} alternances par heure`], ["Réserve", `${mod.reserve}\u00a0heures de marche`], ["Étanchéité", `${mod.bar}\u00a0bar`], ["Prix", "Sur demande, donné au salon"]],
+  });
+});
+
 let coupOutil = -1;
-const cadrage = (t) => { const l = t.clientWidth, h = t.clientHeight; return { racine: pose(outil.lacet, outil.tangage), demi: Math.max(25.4, (25.4 * h) / l), dx: -0.03, dy: 0, dos: outil.dos }; };
+const cadrage = (t) => { const l = t.clientWidth, h = t.clientHeight; return { racine: pose(outil.lacet, outil.tangage), demi: outil.demi * Math.max(1, (0.92 * h) / l), dx: -0.03, dy: outil.cote === 2 ? 0.2 : 0, dos: outil.dos, rayon: outil.cote === 2 ? 64 : 36 }; };
+function porter() { const mod = MODELES[conf.modele], s = support(outil.tour, mod.ep); outil.porte = montre(conf, outil.encre, outil.gravure, enrouler(mod, outil.tour)); outil.porte.P.push({ ...s, mat: { c: [0.3, 0.31, 0.34], r: 0.62, m: 0 } }); }
 const etabli = vue($("#montre"), (t, dt, { toile, sale }) => {
   const o = outil, d = instant(), s = seconde(d), vit = $("#vite").checked && !sobre.matches ? 60 : 1, vif = !pause && !sobre.matches; if (!o.m) return false;
   if (vif) { o.reel += dt; o.train += dt * vit; }
@@ -133,15 +179,17 @@ const etabli = vue($("#montre"), (t, dt, { toile, sale }) => {
   // Retour à zéro : les aiguilles reviennent d'un coup, par le plus court chemin
   const c = ecoule(); ch.montre = c === 0 && ch.montre > 0.02 ? doux(ch.montre % 60 > 30 ? (ch.montre % 60) - 60 : ch.montre % 60, 0, dt, 22) : c; if (c === 0 && Math.abs(ch.montre) < 0.05) ch.montre = 0;
   if (ch.marche) $("#temps").textContent = lire(c);
+  const large = o.cote === 2 ? 43 : 27.6, recule = Math.abs(o.demi - large) > 0.02; o.demi = sobre.matches ? large : doux(o.demi, large, dt, 6);
   o.dos = Math.cos(o.lacet) < 0; const continu = vif && (o.dos || conf.modele === "celeste" || ch.marche);
-  if (sale || tourne || appui || zero || tire || continu || bat !== coupOutil || o.prise) { coupOutil = bat; if (o.dos) o.m.ouvrir(); o.m.maj({ s, jour: d.getDate(), phase: ciel.phase, tire: o.tire, chrono: ch.montre, appui: o.appui, reel: o.reel, train: vit === 1 && o.train === o.reel ? o.reel : o.train }); A.dessiner(toile, o.m.P, cadrage(toile)); }
-  return vif || tourne || appui || zero || tire || !!ch.marche;
+  if (sale || tourne || recule || appui || zero || tire || continu || bat !== coupOutil || o.prise) { coupOutil = bat; if (o.dos) o.m.ouvrir(); if (o.cote === 2 && !o.porte) porter(); const m = o.cote === 2 ? o.porte : o.m; m.maj({ s, jour: d.getDate(), phase: ciel.phase, tire: o.tire, chrono: ch.montre, appui: o.appui, reel: o.reel, train: vit === 1 && o.train === o.reel ? o.reel : o.train }); A.dessiner(toile, m.P, cadrage(toile)); }
+  return vif || tourne || recule || appui || zero || tire || !!ch.marche;
 });
 if (A) {
   const t = $("#montre"); let clic = null;
-  t.addEventListener("pointerdown", (e) => { const r = t.getBoundingClientRect(), k = t.width / r.width; clic = [e.clientX, e.clientY, A.viser(t, outil.m.P, cadrage(t), Math.round((e.clientX - r.left) * k), Math.round((e.clientY - r.top) * k))]; outil.prise = [e.clientX, e.clientY, outil.lacet, outil.tangage]; t.setPointerCapture(e.pointerId); });
-  t.addEventListener("pointermove", (e) => { const p = outil.prise; if (!p) return; outil.lacet = p[2] + (e.clientX - p[0]) * 0.008; outil.tangage = Math.max(-0.9, Math.min(0.9, p[3] + (e.clientY - p[1]) * 0.005)); reveiller(); });
+  t.addEventListener("pointerdown", (e) => { const r = t.getBoundingClientRect(), k = t.width / r.width; clic = [e.clientX, e.clientY, outil.cote === 2 ? 0 : A.viser(t, outil.m.P, cadrage(t), Math.round((e.clientX - r.left) * k), Math.round((e.clientY - r.top) * k))]; outil.prise = [e.clientX, e.clientY, outil.lacet, outil.tangage]; t.setPointerCapture(e.pointerId); });
+  t.addEventListener("pointermove", (e) => { const p = outil.prise; if (!p) return; const porte = outil.cote === 2, l = p[2] + (e.clientX - p[0]) * 0.008; outil.lacet = porte ? Math.max(-1, Math.min(1, l)) : l; outil.tangage = Math.max(porte ? -1.2 : -0.9, Math.min(porte ? 0.3 : 0.9, p[3] + (e.clientY - p[1]) * 0.005)); reveiller(); });
   const lache = (e) => { if (!outil.prise) return; outil.prise = null; if (e.type === "pointerup" && clic && Math.hypot(e.clientX - clic[0], e.clientY - clic[1]) < 6) { if (clic[2] === 101) depart(); if (clic[2] === 102) remettre(); if (clic[2] === 100) suspendre(); }
+    if (outil.cote === 2) { outil.vL = outil.lacet; outil.vT = outil.tangage; return; }
     // Au lâcher, la montre se cale sur la face la plus proche
     const n = Math.round(outil.lacet / Math.PI), c = Math.abs(n) % 2; outil.lacet -= Math.PI * (n - c); tourner(c); };
   t.addEventListener("pointerup", lache); t.addEventListener("pointercancel", lache);
@@ -150,6 +198,11 @@ if (A) {
 /* ---------- Pause : comme sur la montre, la couronne tirée arrête la seconde ---------- */
 function suspendre() { pause = pause ? null : new Date(); $$(".pause").forEach((b) => { b.textContent = pause ? "Reprendre" : "Pause"; }); if (!pause) releve(); vues.forEach((v) => { v.sale = true; }); reveiller(); }
 $$(".pause").forEach((b) => { b.addEventListener("click", suspendre); if (sobre.matches || !A) b.hidden = true; });
+
+/* ---------- Profils : les trois boîtiers à la même échelle, dessinés une fois ---------- */
+function profils() {
+  for (const t of $$("[data-profil]")) { let m; vue(t, (_, __, { sale }) => { if (!sale) return false; if (!m) { m = montre({ modele: t.dataset.profil, metal: "acier", cadran: t.dataset.profil === "heritage" ? "email" : "nuit", aiguilles: "bleuies", bracelet: "havane" }, null, null); m.P = m.P.filter((q) => !m.bracelet.includes(q)); m.maj({ s: 36540, jour: 1, phase: 0, tire: 0, chrono: 0, appui: [0, 0], reel: 0, train: 0 }); } A.dessiner(t, m.P, { racine: pose(-1.4, -0.1), demi: 27, distance: 420, dx: -0.12, feu: 1.3, lampe: suite(tourX(0.3), tourY(-0.5)) }); return false; }, "300px"); }
+}
 
 /* ---------- Gestes : gravures dessinées une fois, à l'approche ---------- */
 function gestes() {
@@ -189,15 +242,15 @@ $("#demande").addEventListener("submit", (e) => {
 });
 
 /* ---------- Mise en route ---------- */
-boutons();
+boutons(); const duLien = reprendre() && performance.getEntriesByType("navigation")[0]?.type !== "reload";
 if (A) {
   await Promise.all(["500 20px Cormorant", '500 20px "Inter Tight"'].map((f) => document.fonts.load(f, "XIIÉ12").catch(() => 0)));
-  await accueil(); requestAnimationFrame(() => setTimeout(() => { monter(); gestes(); eclate(); reveiller(); }, 60));
+  await accueil(); requestAnimationFrame(() => setTimeout(() => { monter(); profils(); gestes(); eclate(); reveiller(); if (duLien) montrerOutil(); }, 60));
   A.gl.canvas.addEventListener("webglcontextlost", repli);
-} else repli();
+} else { repli(); if (duLien) montrerOutil(); }
 // Sans carte graphique, ou si elle décroche : le dessin SVG prend la place du volume
 function repli() {
   volume = false; document.documentElement.classList.remove("volume"); $$(".pause").forEach((b) => { b.hidden = true; }); const s = $(".seuil .trace").cloneNode(true);
   for (const k of ["t-h", "t-m", "t-s"]) { const q = $("#" + k, s); q.removeAttribute("id"); q.classList.add(k); }
-  $(".scene").append(s); $("#montre").hidden = true; $$("[data-cote]").forEach((b) => { b.hidden = true; }); outil.cote = 0; monter(); releve();
+  $(".scene").append(s); $("#montre").hidden = true; $$("[data-cote]").forEach((b) => { b.hidden = true; }); outil.cote = 0; outil.porte = null; monter(); releve();
 }

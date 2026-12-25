@@ -66,6 +66,7 @@ void main(){
  float nv=max(dot(n,v),0.); vec3 F0=mix(vec3(.045),base,metal),F=F0+(max(vec3(1.-r),F0)-F0)*pow(1.-nv,5.),spec=vec3(0.);
  if(etal>0.){t=normalize(R*t);vec3 b=normalize(cross(n,t));float w=0.;for(int i=-4;i<5;i++){float x=float(i)/4.,g=exp(-x*x*2.2);spec+=g*studio(reflect(-v,normalize(n+b*x*etal)),r*.5+.1,mix(.12,1.,o));w+=g;}spec/=w;}
  else spec=studio(reflect(-v,n),r,mix(.12,1.,o));
+ spec*=mix(.3,1.,a);
  vec3 rf=reflect(-v,n);
  float nl2=max(dot(n,cl),0.); vec3 amb=mix(vec3(.05,.055,.07),vec3(.2,.215,.25),n.y*.4+.6)*feu*1.7;
  vec3 dif=base*(1.-metal)*(amb*ao+vec3(1.,.995,.98)*2.25*nl2*o*feu);
@@ -104,17 +105,19 @@ export function atelierRendu() {
   const vide = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, vide); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
   const pixel = new Uint8Array(4);
 
-  const maille = (m) => { if (m.vao) return m; const d = new Float32Array(m.t); m.nb = d.length / 6; m.t = null; m.vao = gl.createVertexArray(); gl.bindVertexArray(m.vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); for (const i of [0, 1]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 24, i * 12); } return m; };
+  const maille = (m) => { if (m.vao) return m; const d = new Float32Array(m.t); m.nb = d.length / 6; m.t = null; m.vao = gl.createVertexArray(); m.tampon = gl.createBuffer(); gl.bindVertexArray(m.vao); gl.bindBuffer(gl.ARRAY_BUFFER, m.tampon); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); for (const i of [0, 1]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 24, i * 12); } return m; };
   const texture = (image, ancienne) => { const t = ancienne || gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, image); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const x = gl.getExtension("EXT_texture_filter_anisotropic"); if (x) gl.texParameterf(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 8); return t; };
 
-  const pieces = (P, u, racine, sansOmbre) => { for (const p of P) { if (sansOmbre && p.verre) continue; const m = maille(p.g); gl.uniformMatrix4fv(u.M, false, p.m ? mul(racine, p.m) : racine); gl.uniform1f(u.torsion, p.torsion || 0); if (!sansOmbre) { const q = p.mat; gl.uniform4f(u.C, ...q.c, q.a ?? 1); gl.uniform4f(u.Q, q.r, q.m, q.p || 0, q.k || 0); gl.uniform4f(u.D, ...(p.d || [0, 0, 1, 0])); gl.uniform4f(u.voile, ...(p.voile || [0, 0, 0, 0])); gl.uniform1f(u.encre, p.encre ? p.encre.R : 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.encre ? p.encre.t : vide); } gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.nb); } };
+  const pieces = (P, u, racine, sansOmbre) => { for (const p of P) { if (sansOmbre && p.verre) continue; const m = maille(p.g); gl.uniformMatrix4fv(u.M, false, p.m ? mul(racine, p.m) : racine); gl.uniform1f(u.torsion, p.torsion || 0); if (!sansOmbre) { const q = p.mat; gl.uniform4f(u.C, ...q.c, q.a ?? 1); gl.uniform4f(u.Q, q.r, q.m, q.p || 0, q.k || 0); gl.uniform4f(u.D, ...(p.d || [0, 0, 1, 0])); gl.uniform4f(u.voile, ...(p.voile || [0, 0, 0, 0])); gl.uniform1f(u.encre, p.encre ? p.encre.R : 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.encre?.t || vide); } gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.nb); } };
   const preparer = (v) => {
     const { l, h } = v, d = v.distance || 170, f = d / v.demi, pres = Math.max(d - 90, 5), loin = d + 90;
     const proj = [(f * h) / l, 0, 0, 0, 0, f, 0, 0, -(v.dx || 0), -(v.dy || 0), (loin + pres) / (pres - loin), -1, 0, 0, (2 * loin * pres) / (pres - loin), 0];
     return { VP: mul(proj, place(0, 0, -d)), oeil: [0, 0, d] };
   };
   return {
-    gl, texture, perdu: () => gl.isContextLost(),
+    gl, texture,
+    // Rend à la carte graphique la place des volumes qui ne serviront plus
+    oublier(mailles) { for (const m of mailles) if (m.vao) { gl.deleteVertexArray(m.vao); gl.deleteBuffer(m.tampon); m.vao = null; } },
     // Dessine les pièces dans la toile 2D : v = { racine, demi, dx, dy, lampe, feu, burin }
     dessiner(cible, P, v) {
       const w = cible.width, h = cible.height; if (!w || gl.isContextLost()) return;

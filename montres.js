@@ -11,13 +11,13 @@ export const CADRANS = {
   nuit: { c: [0.022, 0.041, 0.112], r: 0.16, m: 1, p: 2, k: 1, encre: "#e6e9f0" }, aventurine: { c: [0.006, 0.011, 0.03], r: 0.05, m: 0, p: 7, encre: "#e6e9f0" },
 };
 export const MODELES = {
-  heritage: { nom: "Héritage 1896", R: 19.5, Rd: 17, ep: 0, seconde: 7.2, alternances: 21600 },
-  celeste: { nom: "Céleste Tourbillon", R: 20.5, Rd: 18, ep: 1.5, seconde: 8.8, alternances: 21600 },
-  meridien: { nom: "Méridien Chronographe", R: 21, Rd: 18.4, ep: 2.8, seconde: 7.2, tourne: Math.PI / 2, alternances: 36000 },
+  heritage: { nom: "Héritage 1896", R: 19.5, Rd: 17, ep: 0, seconde: 7.2, alternances: 21600, reserve: 48, bar: 3 },
+  celeste: { nom: "Céleste Tourbillon", R: 20.5, Rd: 18, ep: 1.5, seconde: 8.8, alternances: 21600, reserve: 48, bar: 3 },
+  meridien: { nom: "Méridien Chronographe", R: 21, Rd: 18.4, ep: 2.8, seconde: 7.2, tourne: Math.PI / 2, alternances: 36000, reserve: 42, bar: 5 },
 };
 // Cotes tirées des volumes ci-dessous : R rayon du boîtier, ep supplément d'épaisseur, 20 mm entre les cornes
 const CORNE = 3.75, ENTRE = 10, VERRE = 3.1, FOND = 5.4;
-export const cotes = (modele) => { const { R, ep } = MODELES[modele]; return { diametre: 2 * R, epaisseur: VERRE + FOND + ep, cornes: 2 * (R + CORNE), entre: 2 * ENTRE }; };
+export const cotes = ({ R, ep }) => ( { diametre: 2 * R, epaisseur: VERRE + FOND + ep, cornes: 2 * (R + CORNE), entre: 2 * ENTRE });
 
 /* ---------- Cadran imprimé : peint dans une toile, puis posé sur les plaques ---------- */
 const romains = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
@@ -77,18 +77,20 @@ const boite = ({ R, Rd, ep }) => g("boite" + R, () => {
 });
 const couronne = () => g("couronne", () => new Maille().avec(roue(40, 0.158, 0.4, 3.3, { jante: 9 })).avec(tour([[0, 3.95], [1.5, 3.9], [2.5, 3.7], [3, 3.3]], 60)).avec(axe(1.7, -1.6, 0.5)));
 const poussoir = () => g("poussoir", () => new Maille().avec(axe(1.75, 1, 3, 0.25)).avec(axe(1.05, -1, 1.2)).avec(tour([[1.2, 0.75], [1.5, 0.6], [1.5, -0.6]], 40)));
-const RHO = 36, courbe = (s, y0 = 17.8) => { const a = s / RHO; return [0, y0 + RHO * Math.sin(a), -2.9 - RHO * (1 - Math.cos(a))]; }, largeur = (t) => 20 - 3.2 * t, haut = (t) => 3.5 - 1.2 * Math.min(1, t * 2.4);
-const bracelet = () => g("cuir", () => {
-  const n = 40, long = 50, cuir = new Maille(), fil = new Maille(), brin = balayage(Array.from({ length: n }, (_, i) => courbe((long * i) / (n - 1))), X, (t) => [largeur(t), haut(t)], 44, 3.4), couture = new Maille();
-  for (const s of [-1, 1]) for (let q = 1.6; q < long - 3; q += 2.35) { const p = [0, 1, 2, 3, 4].map((i) => { const l = q + i * 0.4, t = l / long, a = l / RHO, x = largeur(t) / 2 - 1.55, z = (haut(t) / 2) * (1 - (x / (largeur(t) / 2)) ** 3.4) ** (1 / 3.4) + [-0.12, 0.06, 0.1, 0.06, -0.12][i], c = courbe(l); return [s * x, c[1] + z * Math.sin(a), c[2] + z * Math.cos(a)]; }); couture.avec(balayage(p, X, () => [0.32, 0.3], 8, 2)); }
+// Le bracelet suit un chemin : à plat dans l'atelier, ou autour d'un poignet (voir poignet.js)
+const RHO = 36, aPlat = (ep) => ({ long: 50, point: (s) => { const a = s / RHO; return [0, 17.8 + RHO * Math.sin(a), -2.9 - ep / 2 - RHO * (1 - Math.cos(a))]; }, angle: (s) => s / RHO });
+const largeur = (t) => 20 - 3.2 * Math.min(1, t), haut = (t) => 3.5 - 1.2 * Math.min(1, t * 2.4);
+const cuirs = ({ long, point, angle }) => {
+  const n = Math.round(long * 0.8), cuir = new Maille(), fil = new Maille(), brin = balayage(Array.from({ length: n }, (_, i) => point((long * i) / (n - 1))), X, (t) => [largeur((t * long) / 50), haut((t * long) / 50)], 44, 3.4), couture = new Maille();
+  for (const s of [-1, 1]) for (let q = 1.6; q < long - 3; q += 2.35) { const p = [0, 1, 2, 3, 4].map((i) => { const l = q + i * 0.4, t = l / 50, a = angle(l), x = largeur(t) / 2 - 1.55, z = (haut(t) / 2) * (1 - (x / (largeur(t) / 2)) ** 3.4) ** (1 / 3.4) + [-0.12, 0.06, 0.1, 0.06, -0.12][i], c = point(l); return [s * x, c[1] + z * Math.sin(a), c[2] + z * Math.cos(a)]; }); couture.avec(balayage(p, X, () => [0.32, 0.3], 8, 2)); }
   for (const a of [0, Math.PI]) { cuir.avec(brin, tourZ(a)); fil.avec(couture, tourZ(a)); }
   return { cuir, fil };
-});
-const maillons = () => g("maillons", () => {
-  const poli = new Maille(), mat = new Maille();
-  for (const a of [0, Math.PI]) for (let i = 0; i < 11; i++) for (const [x, w, d, m] of [[0, 0.36, 2.2, poli], [-1, 0.3, 0, mat], [1, 0.3, 0, mat]]) { const s = 0.4 + i * 4.4 + d, L = largeur(Math.min(1, s / 50)), p = [0, 1, 2, 3, 4, 5].map((k) => { const c = courbe(s + (k * 4.22) / 5); return [x * L * 0.335, c[1], c[2]]; }); m.avec(balayage(p, X, (t) => [L * w, 2.9 * (1 - 0.16 * Math.abs(2 * t - 1) ** 6)], 24, 6), tourZ(a)); }
+};
+const maillons = ({ long, point }) => {
+  const poli = new Maille(), mat = new Maille(), n = Math.floor((long - 0.4) / 4.4);
+  for (const a of [0, Math.PI]) for (let i = 0; i < n; i++) for (const [x, w, d, m] of [[0, 0.36, 2.2, poli], [-1, 0.3, 0, mat], [1, 0.3, 0, mat]]) { const s = 0.4 + i * 4.4 + d, L = largeur(s / 50), p = [0, 1, 2, 3, 4, 5].map((k) => { const c = point(Math.min(long, s + (k * 4.22) / 5)); return [x * L * 0.335, c[1], c[2]]; }); m.avec(balayage(p, X, (t) => [L * w, 2.9 * (1 - 0.16 * Math.abs(2 * t - 1) ** 6)], 24, 6), tourZ(a)); }
   return { poli, mat };
-});
+};
 
 /* ---------- Calibre, vu de dos : z vers le fond de boîte ---------- */
 const spirale = (r0, r1, n, h, z) => balayage(Array.from({ length: n * 28 + 1 }, (_, i) => { const t = i / (n * 28), a = t * n * TAU; return [(r0 + (r1 - r0) * t) * Math.cos(a), (r0 + (r1 - r0) * t) * Math.sin(a), z]; }), [0, 0, 1], () => [h, 0.075], 6, 8);
@@ -168,13 +170,16 @@ function tourbillon(mod) {
 
 /* ---------- La montre assemblée ---------- */
 // conf = { modele, metal, cadran, aiguilles, bracelet } ; encre et gravure sont des textures déjà envoyées à la carte graphique
-export function montre(conf, encre, gravure) {
+// chemin : celui du bracelet quand la montre est portée ; ses volumes, refaits à chaque tour de poignet, sont rendus dans « neufs »
+export function montre(conf, encre, gravure, chemin) {
   const mod = MODELES[conf.modele], { R, Rd } = mod, met = METAUX[conf.metal], b = boite(mod), P = [], dos = tourY(Math.PI), axeC = -1.75 - mod.ep / 2, pose = (geo, mat, m, plus) => { const q = { g: geo, mat, m, ...plus }; P.push(q); return q; };
   const cad = CADRANS[conf.cadran], sombre = conf.cadran === "aventurine" ? { c: [0.02, 0.036, 0.09], r: 0.16, m: 1 } : cad, E = { encre: { t: encre, R: Rd } }, ai = AIGUILLES[conf.aiguilles], filet = poli(conf.aiguilles === "rose" ? METAUX.rose : ACIER, 0.08);
   pose(b.lunette, poli(met)); pose(b.cornes, poli(met, 0.08)); pose(b.carrure, brosse(met, 3)); pose(b.bas, poli(met)); pose(b.fond, brosse(met, 1), dos, { encre: { t: gravure, R } }); pose(b.verre, { c: [1, 1, 1], r: 0, m: 0, p: 13 }, null, { verre: true }); pose(b.verreFond, { c: [1, 1, 1], r: 0, m: 0, p: 13 }, dos, { verre: true });
   const cour = pose(couronne(), poli(met, 0.09));
-  if (conf.bracelet === "maillons") { const l = maillons(); pose(l.poli, poli(met, 0.08)); pose(l.mat, brosse(met, 3, Math.PI / 2)); }
-  else { const l = bracelet(), c = { alligator: [[0.011, 0.016, 0.04], 9, [0.16, 0.18, 0.25]], havane: [[0.17, 0.062, 0.024], 8, [0.62, 0.5, 0.36]], gris: [[0.13, 0.135, 0.15], 8, [0.5, 0.52, 0.56]] }[conf.bracelet]; pose(l.cuir, { c: c[0], r: 0.34, m: 0, p: c[1] }); pose(l.fil, { c: c[2], r: 0.6, m: 0 }); }
+  const lien = (cle, f) => (chemin ? f(chemin) : g(cle + mod.ep, () => f(aPlat(mod.ep)))), avantLien = P.length;
+  if (conf.bracelet === "maillons") { const l = lien("maillons", maillons); pose(l.poli, poli(met, 0.08)); pose(l.mat, brosse(met, 3, Math.PI / 2)); }
+  else { const l = lien("cuir", cuirs), c = { alligator: [[0.011, 0.016, 0.04], 9, [0.16, 0.18, 0.25]], havane: [[0.17, 0.062, 0.024], 8, [0.62, 0.5, 0.36]], gris: [[0.13, 0.135, 0.15], 8, [0.5, 0.52, 0.56]] }[conf.bracelet]; pose(l.cuir, { c: c[0], r: 0.34, m: 0, p: c[1] }); pose(l.fil, { c: c[2], r: 0.6, m: 0 }); }
+  const bracelet = P.slice(avantLien);
   // Cadran percé, compteurs creusés et leurs filets
   const trous = { heritage: [[0, 7.2, 5.2], [0, -7.2, 5.2]], celeste: [[0, 7.2, 8.2], [0, -8.8, 7]], meridien: [[0, 8, 4.55], [-8, 0, 4.55], [0, -8, 4.55]] }[conf.modele], guichet = conf.modele === "meridien" ? [(x, y) => Math.max(Math.abs(x - 12.15) - 1.5, Math.abs(y) - 1.2)] : [];
   pose(g("cadran" + conf.modele, () => plaque(sauf(rond(0, 0, Rd + 0.05), ...trous.map((t) => rond(...t)), ...guichet), [-Rd - 0.3, -Rd - 0.3, Rd + 0.3, Rd + 0.3], 0.28, -0.35, 0, 0.1)), cad, null, E);
@@ -192,7 +197,7 @@ export function montre(conf, encre, gravure) {
   } else { mains = { h: main("ch", feuille(4.5, 0.62), 0.16, 0.2, 0, 7.2), m: main("cm", feuille(7.1, 0.5), 0.14, 0.46, 0, 7.2) }; tb = tourbillon(mod); P.push(...tb.P); }
   const poussoirs = conf.modele === "meridien" ? [0.52, -0.52].map((a) => Object.assign(pose(poussoir(), poli(met, 0.08)), { a })) : [];
   let cal, vus = []; poussoirs.forEach((q, i) => { q.no = 101 + i; }); cour.no = 100;
-  return { P,
+  return { P, bracelet, neufs: chemin ? bracelet.map((q) => q.g) : [],
     // Le calibre n'est construit que si l'on retourne la montre
     ouvrir() { if (!cal) { cal = calibre(conf.modele, { organe: conf.modele !== "celeste" }); vus = cal.P.map((q) => Object.create(q)); P.push(...vus); } },
     // e = { s: seconde du jour, jour, phase, tire: couronne tirée, chrono: secondes, appui: [haut, bas], reel: temps du balancier, train: temps du rouage }
