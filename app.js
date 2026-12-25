@@ -17,11 +17,11 @@ let volume = !!A; document.documentElement.classList.toggle("volume", volume);
 let pause = null; // instant figé, ou null
 const instant = () => pause || new Date();
 const seconde = (d) => { const s = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds() + d.getMilliseconds() / 1000; return sobre.matches ? Math.floor(s / 60) * 60 : s; };
-const jourLong = new Intl.DateTimeFormat("fr-CH", { weekday: "long", day: "numeric", month: "long" }), majuscule = (s) => s[0].toUpperCase() + s.slice(1);
+const jourLong = new Intl.DateTimeFormat("fr-CH", { weekday: "long", day: "numeric", month: "long" }), majuscule = (s) => s[0].toUpperCase() + s.slice(1), dater = (f, d) => f.format(d).replace(/(^| )1 (?=\p{L})/u, "$11er ");
 let ciel = lune(new Date());
 function releve() {
   const d = instant(); ciel = lune(d); $("#heure").textContent = `${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}`.replace(/ /g, "\u00a0");
-  $("#ciel").textContent = `${majuscule(jourLong.format(d))}. ${majuscule(ciel.nom)}, disque éclairé à ${Math.round(ciel.part * 100)}\u00a0%.`;
+  $("#ciel").textContent = `${majuscule(dater(jourLong, d))}. ${majuscule(ciel.nom)}, disque éclairé à ${Math.round(ciel.part * 100)}\u00a0%.`;
   const s = seconde(d); $$("#t-h, .t-h").forEach((q) => q.setAttribute("transform", `rotate(${s / 120})`)); $$("#t-m, .t-m").forEach((q) => q.setAttribute("transform", `rotate(${s / 10})`));
   if (!volume) { $$(".trace .phase").forEach((q) => q.setAttribute("d", croissant(ciel.phase))); $$(".t-j").forEach((q) => { q.textContent = d.getDate(); }); }
 }
@@ -169,7 +169,7 @@ $("#imprimer").addEventListener("click", () => print());
 addEventListener("beforeprint", () => {
   const d = instant(), mod = MODELES[conf.modele], c = cotes(mod);
   composer($("#feuille"), {
-    A: volume ? A : null, conf, encre: outil.encre, gravure: outil.gravure, secours: volume ? null : auTrait(false), adresse: adresse(), date: new Intl.DateTimeFormat("fr-CH", { dateStyle: "long" }).format(d), instant: { s: 36540, jour: outil.jour || d.getDate(), phase: ciel.phase },
+    A: volume ? A : null, conf, encre: outil.encre, gravure: outil.gravure, secours: volume ? null : auTrait(false), adresse: adresse(), date: dater(new Intl.DateTimeFormat("fr-CH", { dateStyle: "long" }), d), instant: { s: 36540, jour: outil.jour || d.getDate(), phase: ciel.phase },
     lignes: [["Boîtier", `${majuscule(mots.metal[conf.metal])}, ${mm(c.diametre)}, épaisseur ${mm(c.epaisseur)}`], ["Cadran", majuscule(mots.cadran[conf.cadran])], ["Aiguilles", majuscule(mots.aiguilles[conf.aiguilles])], ["Bracelet", `${majuscule(mots.bracelet[conf.bracelet])}, ${mm(c.entre)} entre les cornes`],
       ["Poignet", outil.mesure ? `${mm(outil.tour)}\u00a0: ${reglage(mod, conf.bracelet, outil.tour).texte}` : "À mesurer avec la bande à découper"], ["Gravure", conf.gravure || "Aucune"], ["Verre", "Saphir bombé, fond saphir"], ["Calibre", `Remontage manuel, ${Math.floor(mod.alternances / 1000)}’${String(mod.alternances % 1000).padStart(3, "0")} alternances par heure`], ["Réserve", `${mod.reserve}\u00a0heures de marche`], ["Étanchéité", `${mod.bar}\u00a0bar`], ["Prix", "Sur demande, communiqué au rendez-vous"]],
   });
@@ -237,7 +237,7 @@ function eclate() {
 /* ---------- Rendez-vous : du mardi au samedi, hors jours fermés du salon ---------- */
 const paques = (a) => { const b = a % 19, c = Math.floor(a / 100), d = a % 100, h = (19 * b + c - Math.floor(c / 4) - Math.floor((c - Math.floor((c + 8) / 25) + 1) / 3) + 15) % 30, l = (32 + 2 * (c % 4) + 2 * Math.floor(d / 4) - h - (d % 4)) % 7, m = Math.floor((b + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114; return new Date(a, Math.floor(n / 31) - 1, (n % 31) + 1); };
 function ferme(d) { const p = paques(d.getFullYear()), ecart = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - p) / 864e5); return d.getDay() < 2 || ["0-1", "0-2", "2-1", "4-1", "7-1", "11-25", "11-26"].includes(`${d.getMonth()}-${d.getDate()}`) || ecart === -2 || ecart === 39; }
-{ const d = new Date(), s = $("#d-jour"); s.append(new Option("Choisir un jour", "")); for (let n = 0; n < 12; ) { d.setDate(d.getDate() + 1); if (!ferme(d)) { s.append(new Option(majuscule(jourLong.format(d)))); n++; } } }
+{ const d = new Date(), s = $("#d-jour"); s.append(new Option("Choisir un jour", "")); for (let n = 0; n < 12; ) { d.setDate(d.getDate() + 1); if (!ferme(d)) { s.append(new Option(majuscule(dater(jourLong, d)))); n++; } } }
 const faute = (id, texte) => { const c = $("#" + id); c.toggleAttribute("aria-invalid", !!texte); if (texte) c.setAttribute("aria-invalid", "true"); $(`#${id}-e`).textContent = texte; return texte ? c : null; };
 $("#joindre").addEventListener("click", () => { $("#avec").checked = true; $("#d-motif").selectedIndex = 1; });
 $("#demande").addEventListener("submit", (e) => {
