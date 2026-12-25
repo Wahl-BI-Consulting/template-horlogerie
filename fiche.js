@@ -30,7 +30,7 @@ export function composer(feuille, d) {
     cote(dos, -mod.R, H / 2 + 0.5, mod.R, H / 2 + 0.5, `${c.diametre}\u00a0mm`);
     for (const [s, toile, x] of [[profil, vue(d.A, m, 30, H, Math.PI / 2), 8], [dos, vue(d.A, m, 62, H, Math.PI, true), 0]]) { const b = noeud("div", "", toile, s); b.className = "vue"; toile.style.marginLeft = `${x}mm`; vues.push(b); }
     face.append(vue(d.A, m, 62, H, 0));
-  } else { const s = dessin(62, H, -31, -H / 2), g = trait(s, "g", { transform: `scale(${mod.R / 19.5})` }); g.append(...d.secours.cloneNode(true).children); g.querySelector(".cuir")?.remove(); face.append(s); }
+  } else { const s = dessin(62, H, -31, -H / 2), g = trait(s, "g", {}); g.append(...d.secours.children); face.append(s); }
 
   // Le ruban : son bord du haut se lit sur la graduation quand il fait le tour du poignet
   const R = mod.R, y = (v) => AXE + v, contour = [[21, 0.5], [21, y(-R - 6)], [15, y(-R - 6)], [15, y(-17)], [31 - R - 2.5, y(-12)], [31 - R - 2.5, y(12)], [15, y(17)], [15, y(R + 6)], [21, y(R + 6)], [21, FIN + 8], [41, FIN + 8], [41, y(R + 6)], [47, y(R + 6)], [47, y(18)], [61, y(14)], [61, y(-14)], [47, y(-18)], [47, y(-R - 6)], [41, y(-R - 6)], [41, 0.5]];

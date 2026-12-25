@@ -218,9 +218,9 @@ html:not(.volume) .g-anglage div { position: static; padding: 60px var(--m); max
   .feuille > div { display: flex; flex-direction: column; }
   .feuille .enseigne { font: 500 13pt/1 Cormorant, serif; } .feuille h1 { margin: 13mm 0 3mm; font-size: 33pt; line-height: 1; } .feuille h1 + p { font: 500 13pt/1.25 Cormorant, serif; }
   .feuille h2 { font-size: 15pt; font-weight: 500; line-height: 1.05; margin-bottom: 2mm; }
-  .feuille .vues { display: flex; margin: 7mm 0 6mm; } .feuille .vue, .feuille .papier { position: relative; } .feuille .vue svg, .feuille .face { position: absolute; left: 0; top: 0; } .feuille .papier svg { position: relative; }
+  .feuille .vues { display: flex; margin: 7mm 0 8.5mm; } .feuille .vues:empty { margin: 0 0 6mm; } .feuille .vue, .feuille .papier { position: relative; } .feuille .vue svg, .feuille .face { position: absolute; left: 0; top: 0; } .feuille .papier svg { position: relative; }
   .feuille .papier { margin-top: auto; } .feuille svg { display: block; overflow: visible; } .feuille canvas { print-color-adjust: exact; }
-  .feuille .cote { fill: none; stroke: #14161d; stroke-width: .15; } .feuille .coupe { fill: none; stroke: #6b7283; stroke-width: .2; stroke-dasharray: 1.2 .9; } .feuille svg text { font: 500 3px "Inter Tight", sans-serif; fill: #14161d; }
+  .feuille .cote { fill: none; stroke: #14161d; stroke-width: .15; } .feuille .coupe { fill: none; stroke: #6b7283; stroke-width: .2; stroke-dasharray: 1.2 .9; } .feuille svg > text { font: 500 3px "Inter Tight", sans-serif; fill: #14161d; }
   .feuille dl { display: grid; grid-template-columns: 24mm 1fr; margin: 0; } .feuille dt, .feuille dd { margin: 0; padding: 1.3mm 0; border-top: .2mm solid #c3c8d2; } .feuille dt { color: #4a5164; }
   .feuille .notes { flex: 1; display: flex; flex-direction: column; margin-top: 5mm; color: #4a5164; } .feuille .notes i { flex: 1; border-bottom: .2mm solid #c3c8d2; }
   .feuille .etalon { display: flex; align-items: center; gap: 4mm; margin: 6mm 0; font-size: 7.5pt; line-height: 1.3; } .feuille .etalon svg { flex: none; }

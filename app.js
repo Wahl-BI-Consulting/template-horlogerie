@@ -2,11 +2,12 @@
 import "./menu.js";
 import { suite, tourX, tourY, tourZ, place } from "./geometrie.js";
 import { atelierRendu, pose } from "./rendu.js";
-import { CADRANS, MODELES, calibre, cotes, graver, montre, peindre } from "./montres.js";
+import { MODELES, calibre, cotes, graver, montre, peindre } from "./montres.js";
 import { GESTES } from "./gestes.js";
 import { lune } from "./ciel.js";
 import { enrouler, reglage, support } from "./poignet.js";
 import { composer } from "./fiche.js";
+import { croissant, tracer } from "./secours.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], sobre = matchMedia("(prefers-reduced-motion: reduce)"), etroit = () => innerWidth < 900;
 const A = (() => { try { return atelierRendu(); } catch { return null; } })();
@@ -22,6 +23,7 @@ function releve() {
   const d = instant(); ciel = lune(d); $("#heure").textContent = `${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}`.replace(/ /g, "\u00a0");
   $("#ciel").textContent = `${majuscule(jourLong.format(d))}. ${majuscule(ciel.nom)}, disque éclairé à ${Math.round(ciel.part * 100)}\u00a0%.`;
   const s = seconde(d); $$("#t-h, .t-h").forEach((q) => q.setAttribute("transform", `rotate(${s / 120})`)); $$("#t-m, .t-m").forEach((q) => q.setAttribute("transform", `rotate(${s / 10})`));
+  if (!volume) { $$(".trace .phase").forEach((q) => q.setAttribute("d", croissant(ciel.phase))); $$(".t-j").forEach((q) => { q.textContent = d.getDate(); }); }
 }
 releve(); setInterval(() => { if (!pause) { releve(); reveiller(); } }, 1000);
 
@@ -82,6 +84,7 @@ function refus(c, cle, v) {
 const ORDRE = ["modele", "metal", "cadran", "aiguilles", "bracelet"], TITRES = { cadran: "Cadran", aiguilles: "Aiguilles", bracelet: "Bracelet" };
 const outil = { m: null, lacet: 0.35, tangage: -0.2, vL: -0.16, vT: -0.13, cote: 0, sx: 0, reel: 0, train: 0, tire: 0, appui: [0, 0], chrono: { marche: 0, cumul: 0, montre: 0 }, encre: null, gravure: null, jour: 0, prise: null, demi: 27.6, tour: 170, mesure: false, porte: null };
 const VUES = [[-0.16, -0.13], [Math.PI + 0.17, -0.13], [0.36, -0.5]], mm = (v) => `${String(Math.round(v * 10) / 10).replace(".", ",")}\u00a0mm`;
+const pastille = (k) => $(`[name=${k}][value=${conf[k]}] + span`).style.getPropertyValue("--p"), auTrait = (cuir) => tracer(conf, { metal: pastille("metal"), fond: pastille("cadran"), aiguille: pastille("aiguilles"), cuir: cuir && pastille("bracelet") }, { jour: instant().getDate(), phase: ciel.phase });
 const feuille = document.createElement("canvas"), plaqueGravure = document.createElement("canvas");
 const accord = () => `${mots.modele[conf.modele]}, boîtier ${conf.metal === "acier" ? "en acier" : "en " + mots.metal[conf.metal]}, cadran ${mots.cadran[conf.cadran]}, aiguilles ${conf.aiguilles === "rose" ? "en or rose" : "en " + mots.aiguilles[conf.aiguilles]}, bracelet ${conf.bracelet === "maillons" ? "à " : "en "}${mots.bracelet[conf.bracelet]}`;
 function decrire() { $("#fiche").textContent = `${accord()}${conf.gravure ? `, gravure «\u00a0${conf.gravure}\u00a0»` : ""}${outil.mesure ? `, poignet de ${mm(outil.tour)}` : ""}.`; $("#avec-dit").textContent = $("#fiche").textContent; $("#montre").setAttribute("aria-label", `Montre composée : ${accord()}`); }
@@ -89,7 +92,7 @@ function monter() {
   if (volume) {
     outil.jour = instant().getDate(); outil.encre = A.texture(peindre(conf.modele, conf.cadran, outil.jour, feuille), outil.encre); outil.gravure = A.texture(graver(conf.gravure, MODELES[conf.modele].R, plaqueGravure), outil.gravure);
     outil.m = montre(conf, outil.encre, outil.gravure); lacher(); if (outil.cote === 1) outil.m.ouvrir(); etabli.sale = true; reveiller();
-  } else { const s = $(".scene .trace"); s.style.setProperty("--metal", $(`[name=metal][value=${conf.metal}] + span`).style.getPropertyValue("--p")); const teinte = (c, k, v) => { $("." + c, s).style.fill = $(`[name=${k}][value=${v}] + span`).style.getPropertyValue("--p"); }; teinte("fond", "cadran", conf.cadran); teinte("aiguille", "aiguilles", conf.aiguilles); teinte("cuir", "bracelet", conf.bracelet); $(".encre", s).style.fill = $(".trait", s).style.stroke = CADRANS[conf.cadran].encre; }
+  } else { const s = auTrait(true), avant = $(".scene .trace"); if (avant) avant.replaceWith(s); else $(".scene").append(s); releve(); battre(); }
   document.documentElement.style.setProperty("--metal", { acier: "#d7dce6", rose: "#e8b096", gris: "#ddd5c6" }[conf.metal]);
   decrire(); panneaux(); mesurer();
   $("#rapports").textContent = conf.modele === "celeste" ? "Roue moyenne : un tour en 7 min 30 s. La cage porte l’échappement et tourne en une minute." : conf.modele === "meridien" ? "Le mécanisme du chronographe est placé côté cadran, sous les compteurs. Balancier : 5 allers-retours par seconde." : `Centre : un tour par heure. Seconde : un tour par minute. Balancier : 3 allers-retours par seconde.`;
@@ -135,9 +138,11 @@ const lire = (s) => { const m = Math.floor(s / 60), h = Math.floor(m / 60); retu
 function boutons() { $("#depart").textContent = ch.marche ? "Arrêt" : "Départ"; $("#zero").setAttribute("aria-disabled", String(!!ch.marche || !ch.cumul)); }
 function depart() {
   outil.appui[0] = 1; if (ch.marche) { ch.cumul += performance.now() - ch.marche; ch.marche = 0; const s = ecoule(); $("#temps").textContent = lire(s); $("#vitesse").textContent = s >= 9 && s <= 60 ? `Arrêt à ${lire(s)}. Un kilomètre en ce temps : ${(3600 / s).toFixed(1).replace(".", ",")} km/h.` : `Arrêt à ${lire(s)}. Le tachymètre se lit entre 9 et 60 secondes.`; }
-  else { ch.marche = performance.now(); $("#vitesse").textContent = "Le chronographe tourne. L’arrêt donnera la vitesse sur un kilomètre."; } boutons(); reveiller();
+  else { ch.marche = performance.now(); $("#vitesse").textContent = "Le chronographe tourne. L’arrêt donnera la vitesse sur un kilomètre."; } boutons(); reveiller(); battre();
 }
-function remettre(muet) { if (ch.marche && !muet) { $("#vitesse").textContent = "Arrêtez d’abord le chronographe : la remise à zéro est bloquée pendant la marche."; return; } outil.appui[1] = muet ? 0 : 1; ch.marche = ch.cumul = 0; $("#temps").textContent = lire(0); $("#vitesse").textContent = "Chronométrez un kilomètre : le tachymètre donne la vitesse."; boutons(); reveiller(); }
+// Sans volume, le temps mesuré se lit dans le texte et sur la grande aiguille du dessin
+let battement = 0; function battre() { cancelAnimationFrame(battement); if (volume) return; const c = ecoule(); $$(".t-c").forEach((q) => q.setAttribute("transform", `rotate(${(c % 60) * 6})`)); if (ch.marche) { $("#temps").textContent = lire(c); battement = requestAnimationFrame(battre); } }
+function remettre(muet) { if (ch.marche && !muet) { $("#vitesse").textContent = "Arrêtez d’abord le chronographe : la remise à zéro est bloquée pendant la marche."; return; } outil.appui[1] = muet ? 0 : 1; ch.marche = ch.cumul = 0; $("#temps").textContent = lire(0); $("#vitesse").textContent = "Chronométrez un kilomètre : le tachymètre donne la vitesse."; boutons(); reveiller(); battre(); }
 $("#depart").addEventListener("click", depart); $("#zero").addEventListener("click", () => remettre());
 
 /* ---------- Emporter la montre : un lien qui la contient, une fiche A4 à l'échelle 1 ---------- */
@@ -164,7 +169,7 @@ $("#imprimer").addEventListener("click", () => print());
 addEventListener("beforeprint", () => {
   const d = instant(), mod = MODELES[conf.modele], c = cotes(mod);
   composer($("#feuille"), {
-    A: volume ? A : null, conf, encre: outil.encre, gravure: outil.gravure, secours: $(".scene .trace") || $(".seuil .trace"), adresse: adresse(), date: new Intl.DateTimeFormat("fr-CH", { dateStyle: "long" }).format(d), instant: { s: 36540, jour: outil.jour || d.getDate(), phase: ciel.phase },
+    A: volume ? A : null, conf, encre: outil.encre, gravure: outil.gravure, secours: volume ? null : auTrait(false), adresse: adresse(), date: new Intl.DateTimeFormat("fr-CH", { dateStyle: "long" }).format(d), instant: { s: 36540, jour: outil.jour || d.getDate(), phase: ciel.phase },
     lignes: [["Boîtier", `${majuscule(mots.metal[conf.metal])}, ${mm(c.diametre)}, épaisseur ${mm(c.epaisseur)}`], ["Cadran", majuscule(mots.cadran[conf.cadran])], ["Aiguilles", majuscule(mots.aiguilles[conf.aiguilles])], ["Bracelet", `${majuscule(mots.bracelet[conf.bracelet])}, ${mm(c.entre)} entre les cornes`],
       ["Poignet", outil.mesure ? `${mm(outil.tour)}\u00a0: ${reglage(mod, conf.bracelet, outil.tour).texte}` : "À mesurer avec la bande à découper"], ["Gravure", conf.gravure || "Aucune"], ["Verre", "Saphir bombé, fond saphir"], ["Calibre", `Remontage manuel, ${Math.floor(mod.alternances / 1000)}’${String(mod.alternances % 1000).padStart(3, "0")} alternances par heure`], ["Réserve", `${mod.reserve}\u00a0heures de marche`], ["Étanchéité", `${mod.bar}\u00a0bar`], ["Prix", "Sur demande, communiqué au rendez-vous"]],
   });
@@ -254,7 +259,6 @@ if (A) {
 } else repli();
 // Sans carte graphique, ou si elle décroche : le dessin SVG prend la place du volume
 function repli() {
-  if (replie) return; replie = true; volume = false; document.documentElement.classList.remove("volume"); $$(".pause").forEach((b) => { b.hidden = true; }); const s = $(".seuil .trace").cloneNode(true);
-  for (const k of ["t-h", "t-m", "t-s"]) { const q = $("#" + k, s); q.removeAttribute("id"); q.classList.add(k); }
-  $(".scene").append(s); $("#montre").hidden = true; $$("[data-cote]").forEach((b) => { b.hidden = true; }); outil.cote = 0; outil.porte = null; monter(); releve();
+  if (replie) return; replie = true; volume = false; document.documentElement.classList.remove("volume"); $$(".pause").forEach((b) => { b.hidden = true; });
+  $("#montre").hidden = true; $$("[data-cote]").forEach((b) => { b.hidden = true; }); outil.cote = 0; outil.porte = null; monter(); releve();
 }
