@@ -11,7 +11,7 @@ void main(){ vec3 q=p; if(torsion!=0.){float a=torsion*(1.-smoothstep(.08,.98,le
 const TEINTE = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
 in vec3 P,N,L; out vec4 sortie;
-uniform mat4 M,S1,S2; uniform vec3 oeil; uniform vec4 C,Q; uniform vec4 D; uniform mat3 E; uniform vec4 foyer,voile; uniform float feu,encre,ident_,burin;
+uniform mat4 M,S1,S2; uniform vec3 oeil; uniform vec4 C,Q; uniform vec4 D; uniform mat3 E; uniform vec4 foyer,voile; uniform float feu,encre,ident_,burin; uniform int leger;
 uniform sampler2D T; uniform sampler2DShadow o1,o2; uniform sampler2D z1,z2;
 const float PI=3.14159265;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -33,9 +33,10 @@ vec2 vogel(int i,int n,float j){float a=float(i)*2.39996+j,r=sqrt((float(i)+.5)/
 float ombre(sampler2DShadow s,sampler2D z,mat4 S,float pen,float mini,float maxi,vec3 n){
  vec4 c=S*vec4(P+n*.05,1.);vec3 q=c.xyz*.5+.5;if(any(greaterThan(abs(q-.5),vec3(.499))))return 1.;
  float j=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),b=0.,k=0.,v=0.;
- for(int i=0;i<10;i++){float h=textureLod(z,q.xy+vogel(i,10,j)*maxi,0.).r;if(h<q.z-.0004){b+=h;k+=1.;}}
+ int A=leger>0?6:10,B=leger>0?8:20;
+ for(int i=0;i<A;i++){float h=textureLod(z,q.xy+vogel(i,A,j)*maxi,0.).r;if(h<q.z-.0004){b+=h;k+=1.;}}
  if(k<.5)return 1.; float r=clamp((q.z-b/k)*pen,mini,maxi);
- for(int i=0;i<20;i++)v+=texture(s,vec3(q.xy+vogel(i,20,j)*r,q.z-.0003)); return v/20.; }
+ for(int i=0;i<B;i++)v+=texture(s,vec3(q.xy+vogel(i,B,j)*r,q.z-.0003)); return v/float(B); }
 float trait(float u,float s,float t){float a=fwidth(u);return clamp((t*.5*s-abs(fract(u/s+.5)-.5)*s)/a+.5,0.,1.);}
 // Taille-douce : des tailles espacées régulièrement à l'écran, plus larges là où la lumière est forte
 float tailles(float u,float t,float px){float w=fwidth(u)*px,k=exp2(floor(log2(w))),f=fract(log2(w));return max(trait(u,2.*k,t*mix(1.,.92,f)),trait(u+k,2.*k,t*(1.-f)));}
@@ -119,7 +120,7 @@ export function atelierRendu() {
     // Rend à la carte graphique la place des volumes qui ne serviront plus
     oublier(mailles) { for (const m of mailles) if (m.vao) { gl.deleteVertexArray(m.vao); gl.deleteBuffer(m.tampon); m.vao = null; } },
     // Dessine les pièces dans la toile 2D : v = { racine, demi, dx, dy, lampe, feu, burin }
-    dessiner(cible, P, v) {
+    dessiner(cible, P, v, leger) {
       const w = cible.width, h = cible.height; if (!w || gl.isContextLost()) return;
       if (toile.width < w || toile.height < h) { toile.width = Math.max(toile.width, w); toile.height = Math.max(toile.height, h); }
       const { VP, oeil } = preparer({ ...v, l: w, h }), E = v.lampe || ident(), cle = [-0.5, 0.62, 0.6], clm = [0, 1, 2].map((i) => E[i * 4] * cle[0] + E[i * 4 + 1] * cle[1] + E[i * 4 + 2] * cle[2]), R = v.rayon || 36;
@@ -128,7 +129,7 @@ export function atelierRendu() {
       cartes.forEach((c, i) => { gl.bindFramebuffer(gl.FRAMEBUFFER, c.f); gl.clear(gl.DEPTH_BUFFER_BIT); gl.uniformMatrix4fv(B.u.V, false, S[i]); pieces(P, B.u, v.racine, true); });
       gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       const u = A.u; gl.useProgram(A.p); gl.uniformMatrix4fv(u.V, false, VP); gl.uniform3fv(u.oeil, oeil); gl.uniformMatrix4fv(u.S1, false, S[0]); gl.uniformMatrix4fv(u.S2, false, S[1]);
-      gl.uniformMatrix3fv(u.E, false, [E[0], E[1], E[2], E[4], E[5], E[6], E[8], E[9], E[10]]); gl.uniform1f(u.feu, v.feu ?? 1); gl.uniform1f(u.burin, v.burin || 0); gl.uniform4f(u.foyer, ...(v.foyer || [0, 0, 0, 1])); gl.uniform1f(u.ident_, 0); gl.uniform1i(u.T, 0);
+      gl.uniformMatrix3fv(u.E, false, [E[0], E[1], E[2], E[4], E[5], E[6], E[8], E[9], E[10]]); gl.uniform1f(u.feu, v.feu ?? 1); gl.uniform1i(u.leger, leger ? 1 : 0); gl.uniform1f(u.burin, v.burin || 0); gl.uniform4f(u.foyer, ...(v.foyer || [0, 0, 0, 1])); gl.uniform1f(u.ident_, 0); gl.uniform1i(u.T, 0);
       [["o1", 0, douce], ["o2", 1, douce], ["z1", 0, null], ["z2", 1, null]].forEach(([n, c, s], i) => { gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, cartes[c].t); gl.bindSampler(1 + i, s); gl.uniform1i(u[n], 1 + i); });
       pieces(P.filter((p) => !p.verre), u, v.racine);
       const verres = P.filter((p) => p.verre); if (verres.length && !v.burin) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); pieces(verres, u, v.racine); gl.depthMask(true); }

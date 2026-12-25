@@ -33,12 +33,15 @@ function vue(toile, dessiner, marge = "0px") {
   new ResizeObserver(() => { v.sale = true; reveiller(); }).observe(toile); vues.push(v); return v;
 }
 function reveiller() { if (volume && !boucle) boucle = requestAnimationFrame(tour); }
-let avant = 0, lent = 0, suivie = false; // suivie : l'image précédente appelait celle-ci, leur écart mesure donc la machine
+let avant = 0, lent = 0, epuise = 0, replie = false, suivie = false; // suivie : l'image précédente appelait celle-ci, leur écart mesure donc la machine
 function tour(t) {
-  boucle = 0; const dt = Math.min(0.1, (t - avant) / 1000); avant = t; let encore = false;
+  boucle = 0; const brut = t - avant, dt = Math.min(0.1, brut / 1000); avant = t; let encore = false;
   for (const v of vues) if (v.vue && v.toile.clientWidth) { v.taille(); encore = v.dessiner(t, dt, v) || encore; v.sale = false; }
-  // Carte graphique modeste : la définition baisse par paliers jusqu'à une image fluide
-  if (suivie && dt > 0.034) { lent += dt > 0.09 ? 4 : 1; if (lent > 20 && finesse > 0.6) { finesse *= 0.8; lent = 0; } } else if (lent) lent--;
+  // Carte graphique modeste : la définition baisse par paliers, d'autant plus vite que l'image tarde ; si rien n'y fait, le dessin fixe prend le relais
+  if (suivie && brut > 34) {
+    lent += brut > 300 ? 10 : brut > 90 ? 4 : 1;
+    if (lent > 20) { lent = 0; if (finesse > 0.6) finesse = Math.max(0.6, finesse * (brut > 300 ? 0.4 : brut > 90 ? 0.6 : 0.8)); else if (brut > 160 && (epuise += brut > 300 ? 3 : 1) > 2) return repli(); }
+  } else if (lent) lent--;
   suivie = encore;
   if (encore) reveiller();
 }
@@ -55,7 +58,7 @@ async function accueil() {
     // L'éclipse : la lumière part de derrière la montre et en fait le tour jusqu'à éclairer le cadran
     const e = 1 - (1 - entree) ** 3, lampe = suite(tourX(-2.25 * (1 - e) + y * 0.3), tourY(1.1 * (1 - e) - x * 0.45)), demi = etroit() ? Math.max(26, (24.8 * h) / l) : 25.6, R = (19.6 / demi) * (h / 2), but = etroit() ? l * 0.485 : Math.min(l - R - 60, Math.max(l * 0.5, $(".seuil-texte").getBoundingClientRect().right + 34 + R));
     m.maj({ s, jour: d.getDate(), phase: ciel.phase, tire, chrono: 0, appui: [0, 0], reel: s, train: s });
-    A.dessiner(toile, m.P, { racine: pose(-0.14 + x * 0.14, -0.13 + y * 0.1), demi, dx: (2 * but) / l - 1, dy: 0, lampe, feu: 0.25 + 0.75 * e }); return !sobre.matches && (!pause || entree < 1 || bouge);
+    A.dessiner(toile, m.P, { racine: pose(-0.14 + x * 0.14, -0.13 + y * 0.1), demi, dx: (2 * but) / l - 1, dy: 0, lampe, feu: 0.25 + 0.75 * e }, finesse < 1); return !sobre.matches && (!pause || entree < 1 || bouge);
   });
   if (matchMedia("(hover: hover)").matches) $(".seuil").addEventListener("pointermove", (e) => { if (sobre.matches) return; cx = (e.clientX / innerWidth) * 2 - 1; cy = (e.clientY / innerHeight) * 2 - 1; reveiller(); });
   return v;
@@ -181,7 +184,7 @@ const etabli = vue($("#montre"), (t, dt, { toile, sale }) => {
   if (ch.marche) $("#temps").textContent = lire(c);
   const large = o.cote === 2 ? 43 : 27.6, recule = Math.abs(o.demi - large) > 0.02; o.demi = sobre.matches ? large : doux(o.demi, large, dt, 6);
   o.dos = Math.cos(o.lacet) < 0; const continu = vif && (o.dos || conf.modele === "celeste" || ch.marche);
-  if (sale || tourne || recule || appui || zero || tire || continu || bat !== coupOutil || o.prise) { coupOutil = bat; if (o.dos) o.m.ouvrir(); if (o.cote === 2 && !o.porte) porter(); const m = o.cote === 2 ? o.porte : o.m; m.maj({ s, jour: d.getDate(), phase: ciel.phase, tire: o.tire, chrono: ch.montre, appui: o.appui, reel: o.reel, train: vit === 1 && o.train === o.reel ? o.reel : o.train }); A.dessiner(toile, m.P, cadrage(toile)); }
+  if (sale || tourne || recule || appui || zero || tire || continu || bat !== coupOutil || o.prise) { coupOutil = bat; if (o.dos) o.m.ouvrir(); if (o.cote === 2 && !o.porte) porter(); const m = o.cote === 2 ? o.porte : o.m; m.maj({ s, jour: d.getDate(), phase: ciel.phase, tire: o.tire, chrono: ch.montre, appui: o.appui, reel: o.reel, train: vit === 1 && o.train === o.reel ? o.reel : o.train }); A.dessiner(toile, m.P, cadrage(toile), finesse < 1); }
   return vif || tourne || recule || appui || zero || tire || !!ch.marche;
 });
 if (A) {
@@ -250,7 +253,7 @@ if (A) {
 } else { repli(); if (duLien) montrerOutil(); }
 // Sans carte graphique, ou si elle décroche : le dessin SVG prend la place du volume
 function repli() {
-  volume = false; document.documentElement.classList.remove("volume"); $$(".pause").forEach((b) => { b.hidden = true; }); const s = $(".seuil .trace").cloneNode(true);
+  if (replie) return; replie = true; volume = false; document.documentElement.classList.remove("volume"); $$(".pause").forEach((b) => { b.hidden = true; }); const s = $(".seuil .trace").cloneNode(true);
   for (const k of ["t-h", "t-m", "t-s"]) { const q = $("#" + k, s); q.removeAttribute("id"); q.classList.add(k); }
   $(".scene").append(s); $("#montre").hidden = true; $$("[data-cote]").forEach((b) => { b.hidden = true; }); outil.cote = 0; outil.porte = null; monter(); releve();
 }
