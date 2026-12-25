@@ -2,7 +2,7 @@
 import { pose } from "./rendu.js";
 import { MODELES, cotes, montre } from "./montres.js";
 
-const SVG = "http://www.w3.org/2000/svg", DEBUT = 140, FIN = 210, AXE = 90, POINTS = 12; // 12 points par millimètre : environ 300 par pouce
+const SVG = "http://www.w3.org/2000/svg", DEBUT = 140, FIN = 210, AXE = 90, PX = 96 / 25.4, FIN_PX = 4; // une toile a quatre points par pixel CSS entier : Chromium imprime alors son image sans la réduire
 const noeud = (nom, texte, ...enfants) => { const e = document.createElement(nom); if (texte) e.textContent = texte; e.append(...enfants); return e; };
 const trait = (parent, nom, attributs, texte) => { const e = document.createElementNS(SVG, nom); for (const [k, v] of Object.entries(attributs)) e.setAttribute(k, v); if (texte !== undefined) e.textContent = texte; parent.append(e); return e; };
 const dessin = (l, h, x = 0, y = 0) => { const s = document.createElementNS(SVG, "svg"); s.setAttribute("viewBox", `${x} ${y} ${l} ${h}`); s.style.cssText = `width:${l}mm;height:${h}mm`; return s; };
@@ -13,10 +13,10 @@ function cote(s, x1, y1, x2, y2, texte) {
   for (const [x, y] of [[x1, y1], [x2, y2]]) trait(s, "path", { d, transform: `translate(${x} ${y})`, class: "cote" });
   trait(s, "text", debout ? { transform: `translate(${x1 - 1.4} ${(y1 + y2) / 2}) rotate(-90)`, "text-anchor": "middle" } : { x: (x1 + x2) / 2, y: y1 + 4, "text-anchor": "middle" }, texte);
 }
-// Une vue de la montre sans son bracelet, presque sans perspective, l millimètres sur h
+// Une vue de la montre sans son bracelet, presque sans perspective, de l millimètres sur h (au pixel près)
 function vue(A, m, l, h, lacet, dos = false) {
-  const t = document.createElement("canvas"); t.width = l * POINTS; t.height = h * POINTS; t.style.cssText = `width:${l}mm;height:${h}mm`;
-  A.dessiner(t, m.P.filter((q) => !m.bracelet.includes(q)), { racine: pose(lacet, 0), demi: h / 2, distance: 2400, dos }); return t;
+  const t = document.createElement("canvas"), x = Math.floor(l * PX), y = Math.floor(h * PX); t.width = x * FIN_PX; t.height = y * FIN_PX; t.style.cssText = `width:${x}px;height:${y}px`;
+  A.dessiner(t, m.P.filter((q) => !m.bracelet.includes(q)), { racine: pose(lacet, 0), demi: y / PX / 2, distance: 2400, dos }); return t;
 }
 
 // d = { A, conf, encre, gravure, instant: { s, jour, phase }, lignes, adresse, secours, date }
