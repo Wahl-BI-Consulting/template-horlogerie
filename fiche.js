@@ -42,6 +42,6 @@ export function composer(feuille, d) {
   const table = noeud("dl"), regle = dessin(52, 5, -1, -2), rang = noeud("div", "", ...vues); rang.className = "vues";
   for (const [a, b] of d.lignes) table.append(noeud("dt", a), noeud("dd", b)); cote(regle, 0, 0, 50, 0, "");
   const tete = noeud("p", "Atelier Éclipse, La Chaux-de-Fonds"), pied = noeud("div", "", noeud("p", "Rue des Cadraniers 12, 2300 La Chaux-de-Fonds, +41 32 000 00 00"), noeud("p", `Composition à retrouver en ligne : ${d.adresse}`), noeud("p", "Site de démonstration, réalisé par Wahl BI Consulting. Manufacture et montres fictives.")); tete.className = "enseigne"; pied.className = "bas";
-  const mesure = noeud("div", "", regle, noeud("p", "Ce trait mesure 50 mm. S’il est plus court, imprimez à 100 %, sans ajuster à la page.")); mesure.className = "etalon"; const notes = noeud("div", "Notes du rendez-vous", ...Array.from({ length: 5 }, () => noeud("i"))); notes.className = "notes";
+  const mesure = noeud("div", "", regle, noeud("p", "Ce trait doit mesurer 50 mm. Sinon, imprimez à 100 %, sans ajuster à la page.")); mesure.className = "etalon"; const notes = noeud("div", "Notes du rendez-vous", ...Array.from({ length: 5 }, () => noeud("i"))); notes.className = "notes";
   gauche.append(tete, noeud("h1", mod.nom), noeud("p", `Composée le ${d.date}`), rang, table, notes, mesure, pied); feuille.replaceChildren(gauche, droite);
 }

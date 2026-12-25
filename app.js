@@ -102,7 +102,7 @@ function lacher() { if (outil.porte) A.oublier(outil.porte.neufs); outil.porte =
 function mesurer() {
   const mod = MODELES[conf.modele], r = reglage(mod, conf.bracelet, outil.tour), c = cotes(mod), moindre = conf.modele !== "heritage" && r.libre < 0 && reglage(MODELES.heritage, conf.bracelet, outil.tour).libre >= 0;
   $("#tour-lu").textContent = mm(outil.tour);
-  $("#porte-dit").textContent = `${mm(c.cornes)} d’une corne à l’autre, sur un poignet large d’environ ${Math.round(r.largeur)}\u00a0mm : ${r.libre < 0 ? `les cornes dépassent.${moindre ? ` L’Héritage 1896 y tient, avec ${mm(cotes(MODELES.heritage).cornes)}.` : ""}` : r.libre < 0.5 ? "les cornes arrivent juste au bord." : `il reste ${mm(Math.round(r.libre))} de chaque côté.`} Bracelet : ${r.texte}.`;
+  $("#porte-dit").textContent = `${mm(c.cornes)} d’une corne à l’autre, sur un poignet large d’environ ${Math.round(r.largeur)}\u00a0mm : ${r.libre < 0 ? `les cornes dépassent.${moindre ? ` L’Héritage 1896 convient à ce poignet, avec ${mm(cotes(MODELES.heritage).cornes)}.` : ""}` : r.libre < 0.5 ? "les cornes arrivent juste au bord." : `il reste ${mm(Math.round(r.libre))} de chaque côté.`} Bracelet : ${r.texte}.`;
 }
 $("#tour").addEventListener("input", (e) => { outil.tour = +e.target.value; outil.mesure = true; mesurer(); if (volume) lacher(); decrire(); noter(); etabli.sale = true; reveiller(); });
 function choisir(cle, v) {
@@ -166,7 +166,7 @@ addEventListener("beforeprint", () => {
   composer($("#feuille"), {
     A: volume ? A : null, conf, encre: outil.encre, gravure: outil.gravure, secours: $(".scene .trace") || $(".seuil .trace"), adresse: adresse(), date: new Intl.DateTimeFormat("fr-CH", { dateStyle: "long" }).format(d), instant: { s: 36540, jour: outil.jour || d.getDate(), phase: ciel.phase },
     lignes: [["Boîtier", `${majuscule(mots.metal[conf.metal])}, ${mm(c.diametre)}, épaisseur ${mm(c.epaisseur)}`], ["Cadran", majuscule(mots.cadran[conf.cadran])], ["Aiguilles", majuscule(mots.aiguilles[conf.aiguilles])], ["Bracelet", `${majuscule(mots.bracelet[conf.bracelet])}, ${mm(c.entre)} entre les cornes`],
-      ["Poignet", outil.mesure ? `${mm(outil.tour)}\u00a0: ${reglage(mod, conf.bracelet, outil.tour).texte}` : "À mesurer avec le ruban"], ["Gravure", conf.gravure || "Aucune"], ["Verre", "Saphir bombé, fond saphir"], ["Calibre", `Remontage manuel, ${Math.floor(mod.alternances / 1000)}’${String(mod.alternances % 1000).padStart(3, "0")} alternances par heure`], ["Réserve", `${mod.reserve}\u00a0heures de marche`], ["Étanchéité", `${mod.bar}\u00a0bar`], ["Prix", "Sur demande, donné au salon"]],
+      ["Poignet", outil.mesure ? `${mm(outil.tour)}\u00a0: ${reglage(mod, conf.bracelet, outil.tour).texte}` : "À mesurer avec la bande à découper"], ["Gravure", conf.gravure || "Aucune"], ["Verre", "Saphir bombé, fond saphir"], ["Calibre", `Remontage manuel, ${Math.floor(mod.alternances / 1000)}’${String(mod.alternances % 1000).padStart(3, "0")} alternances par heure`], ["Réserve", `${mod.reserve}\u00a0heures de marche`], ["Étanchéité", `${mod.bar}\u00a0bar`], ["Prix", "Sur demande, communiqué au rendez-vous"]],
   });
 });
 
